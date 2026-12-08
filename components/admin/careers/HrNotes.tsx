@@ -14,10 +14,12 @@ import type {
 
 interface HrNotesProps {
   applicationId: number;
+  allowDelete?: boolean;
 }
 
 export default function HrNotes({
   applicationId,
+  allowDelete = true,
 }: HrNotesProps) {
   const [notes, setNotes] =
     useState<HrNote[]>([]);
@@ -418,6 +420,7 @@ export default function HrNotes({
                         Edit
                       </button>
 
+                      {allowDelete && (
                       <button
                         type="button"
                         disabled={
@@ -434,6 +437,7 @@ export default function HrNotes({
                           ? "Deleting..."
                           : "Delete"}
                       </button>
+                      )}
 
                     </div>
 

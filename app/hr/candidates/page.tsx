@@ -287,11 +287,19 @@ export default function HRCandidatesPage() {
       </div>
 
       <CareerViewModal
+        key={selectedApplication?.id ?? "candidate-modal"}
         open={viewOpen}
         application={selectedApplication}
         onClose={() => {
           setViewOpen(false);
           setSelectedApplication(null);
+        }}
+        onUpdated={async () => {
+          await loadApplications();
+          if (selectedApplication) {
+            const refreshed = await careerService.getApplication(selectedApplication.id);
+            setSelectedApplication(refreshed.data);
+          }
         }}
       />
 

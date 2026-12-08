@@ -16,6 +16,7 @@ const menus = [
   { title: "Industries", href: "/admin/industries" },
   { title: "Media Library", href: "/admin/media" },
   { title: "Users", href: "/admin/users" },
+  { title: "Employees", href: "/admin/employees" },
   { title: "Audit Logs", href: "/admin/audit" },
   { title: "Settings", href: "/admin/settings" },
 ];
@@ -42,3 +43,4 @@ export default function Sidebar() {
     </aside>
   );
 }
+

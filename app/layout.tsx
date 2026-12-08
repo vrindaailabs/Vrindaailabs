@@ -5,6 +5,7 @@ import "./globals.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import ScrollToTop from "@/components/ui/ScrollToTop";
+import SiteChrome from "@/components/layout/SiteChrome";
 
 import { getSiteSettings } from "@/lib/settings";
 
@@ -59,35 +60,23 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: new URL(siteUrl),
-
     title: {
       default: companyName,
       template: `%s | ${companyName}`,
     },
-
     description,
-
     keywords: finalKeywords,
-
-    authors: [
-      {
-        name: companyName,
-      },
-    ],
-
+    authors: [{ name: companyName }],
     creator: companyName,
     publisher: companyName,
-
     robots: {
       index: true,
       follow: true,
     },
-
     icons: {
       icon: faviconUrl,
       apple: "/apple-touch-icon.png",
     },
-
     openGraph: {
       type: "website",
       locale: "en_IN",
@@ -95,14 +84,8 @@ export async function generateMetadata(): Promise<Metadata> {
       title: seoTitle,
       description,
       url: siteUrl,
-      images: [
-        {
-          url: logoUrl,
-          alt: `${companyName} logo`,
-        },
-      ],
+      images: [{ url: logoUrl, alt: `${companyName} logo` }],
     },
-
     twitter: {
       card: "summary_large_image",
       title: seoTitle,
@@ -158,26 +141,23 @@ export default async function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(
-              organizationSchema
-            ),
+            __html: JSON.stringify(organizationSchema),
           }}
         />
 
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(
-              websiteSchema
-            ),
+            __html: JSON.stringify(websiteSchema),
           }}
         />
 
-        <Header settings={settings} />
-
-        <main>{children}</main>
-
-        <Footer settings={settings} />
+        <SiteChrome
+          header={<Header settings={settings} />}
+          footer={<Footer settings={settings} />}
+        >
+          {children}
+        </SiteChrome>
 
         <ScrollToTop />
       </body>

@@ -28,6 +28,18 @@ export const careerService = {
     return response.data;
   },
 
+  async updateApplication(
+    id: number,
+    request: {
+      fullName: string; email: string; phoneNumber: string; jobTitle: string;
+      experience: string; currentCompany: string; currentCTC: string;
+      expectedCTC: string; noticePeriod: string; coverLetter: string | null;
+    }
+  ): Promise<ApiResponse<CareerApplication>> {
+    const response = await api.put<ApiResponse<CareerApplication>>(`/careers/${id}`, request);
+    return response.data;
+  },
+
   async deleteApplication(
     id: number
   ): Promise<ApiResponse<void>> {
