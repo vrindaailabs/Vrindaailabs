@@ -1,6 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import {
+  useEffect,
+  useState,
+} from "react";
+
+import {
+  mediaService,
+} from "@/services/media.service";
 
 import type {
   Media,
@@ -41,6 +48,20 @@ export default function MediaForm({
   const [saving, setSaving] =
     useState(false);
 
+  /*
+   * Reset form whenever a different
+   * media item is opened for editing.
+   */
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      setForm(createFormData(media));
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, [media?.id]);
+
   function handleChange(
     event: React.ChangeEvent<
       HTMLInputElement |
@@ -77,13 +98,13 @@ export default function MediaForm({
     try {
       await onSubmit({
         folder:
-          form.folder?.trim() || undefined,
+          form.folder?.trim() || null,
 
         altText:
-          form.altText?.trim() || undefined,
+          form.altText?.trim() || null,
 
         description:
-          form.description?.trim() || undefined,
+          form.description?.trim() || null,
 
         active:
           form.active ?? true,
@@ -92,6 +113,11 @@ export default function MediaForm({
       setSaving(false);
     }
   }
+
+  const fileUrl =
+    media
+      ? mediaService.getFileUrl(media)
+      : "";
 
   return (
     <form
@@ -106,7 +132,7 @@ export default function MediaForm({
               "image/"
             ) ? (
               <img
-                src={media.fileUrl}
+                src={fileUrl}
                 alt={
                   media.altText ||
                   media.originalFileName
@@ -120,7 +146,6 @@ export default function MediaForm({
             )}
 
             <div className="min-w-0">
-
               <p
                 className="truncate font-semibold text-slate-900"
                 title={media.originalFileName}
@@ -135,7 +160,6 @@ export default function MediaForm({
               <p className="mt-1 text-sm text-gray-500">
                 {media.fileSize.toLocaleString()} bytes
               </p>
-
             </div>
 
           </div>
@@ -155,9 +179,10 @@ export default function MediaForm({
           name="folder"
           value={form.folder ?? ""}
           onChange={handleChange}
+          disabled={saving}
           placeholder="blogs, products, services..."
           maxLength={100}
-          className="w-full rounded-lg border px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          className="w-full rounded-lg border px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
         />
 
         <p className="mt-1 text-xs text-gray-500">
@@ -179,9 +204,10 @@ export default function MediaForm({
           name="altText"
           value={form.altText ?? ""}
           onChange={handleChange}
+          disabled={saving}
           placeholder="Describe the image for accessibility"
           maxLength={500}
-          className="w-full rounded-lg border px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          className="w-full rounded-lg border px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
         />
       </div>
 
@@ -198,20 +224,21 @@ export default function MediaForm({
           name="description"
           value={form.description ?? ""}
           onChange={handleChange}
+          disabled={saving}
           placeholder="Optional description"
           maxLength={1000}
           rows={5}
-          className="w-full rounded-lg border px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          className="w-full rounded-lg border px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
         />
       </div>
 
       <div className="flex items-center gap-3">
-
         <input
           id="active"
           type="checkbox"
           checked={form.active ?? true}
           onChange={handleActiveChange}
+          disabled={saving}
           className="h-4 w-4"
         />
 
@@ -221,7 +248,6 @@ export default function MediaForm({
         >
           Active
         </label>
-
       </div>
 
       <div className="flex justify-end gap-3 border-t pt-6">
@@ -248,4 +274,4 @@ export default function MediaForm({
       </div>
     </form>
   );
-}
+} 

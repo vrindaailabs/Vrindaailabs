@@ -8,7 +8,11 @@ import type {
 
 class ProductService {
   async getAll(): Promise<ProductListResponse> {
-    const response = await api.get("/products");
+    const response =
+      await api.get<ProductListResponse>(
+        "/products"
+      );
+
     return response.data;
   }
 
@@ -16,7 +20,9 @@ class ProductService {
     id: number
   ): Promise<ProductResponse> {
     const response =
-      await api.get(`/products/${id}`);
+      await api.get<ProductResponse>(
+        `/products/${id}`
+      );
 
     return response.data;
   }
@@ -25,7 +31,10 @@ class ProductService {
     request: ProductRequest
   ): Promise<ProductResponse> {
     const response =
-      await api.post("/products", request);
+      await api.post<ProductResponse>(
+        "/products",
+        request
+      );
 
     return response.data;
   }
@@ -35,7 +44,10 @@ class ProductService {
     request: ProductRequest
   ): Promise<ProductResponse> {
     const response =
-      await api.put(`/products/${id}`, request);
+      await api.put<ProductResponse>(
+        `/products/${id}`,
+        request
+      );
 
     return response.data;
   }
@@ -43,9 +55,13 @@ class ProductService {
   async delete(
     id: number
   ): Promise<void> {
-    await api.delete(`/products/${id}`);
+    await api.delete(
+      `/products/${id}`
+    );
   }
 }
 
 export const productService =
   new ProductService();
+
+export default productService;

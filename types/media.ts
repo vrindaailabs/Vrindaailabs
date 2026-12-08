@@ -3,7 +3,6 @@ export type MediaStorageType =
   | "S3";
 
 export interface Media {
-
   id: number;
 
   originalFileName: string;
@@ -27,37 +26,30 @@ export interface Media {
   active: boolean;
 
   createdAt: string;
-
 }
 
 export interface MediaUpdateRequest {
+  folder?: string | null;
 
-  folder?: string;
+  altText?: string | null;
 
-  altText?: string;
-
-  description?: string;
+  description?: string | null;
 
   active?: boolean;
-
 }
 
 export interface MediaResponse {
-
   success: boolean;
 
   message: string;
 
   data: Media;
-
 }
 
 export interface MediaListResponse {
-
   success: boolean;
 
   message: string;
 
   data: Media[];
-
 }

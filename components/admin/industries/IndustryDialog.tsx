@@ -31,13 +31,9 @@ export default function IndustryDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
-
       <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl bg-white shadow-xl">
 
-        {/* Header */}
-
         <div className="flex shrink-0 items-center justify-between border-b bg-white p-6">
-
           <h2 className="text-2xl font-bold text-slate-900">
             {industry
               ? "Edit Industry"
@@ -52,24 +48,18 @@ export default function IndustryDialog({
           >
             ×
           </button>
-
         </div>
 
-        {/* Scrollable Content */}
-
         <div className="min-h-0 flex-1 overflow-y-auto p-6">
-
           <IndustryForm
             key={industry?.id ?? "new"}
             initialData={industry}
             onSubmit={onSubmit}
             onCancel={onClose}
           />
-
         </div>
 
       </div>
-
     </div>
   );
 }

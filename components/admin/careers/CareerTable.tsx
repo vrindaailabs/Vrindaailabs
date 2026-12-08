@@ -1,21 +1,16 @@
+
 "use client";
 
 import CareerRow from "./CareerRow";
-
-import type {
-  CareerApplication,
-} from "@/types/career";
+import type { CareerApplication } from "@/types/career";
 
 interface CareerTableProps {
   applications: CareerApplication[];
-
   onView: (id: number) => void;
-
   onResume: (id: number) => void;
-
   onStatus: (id: number) => void;
-
   onDelete: (id: number) => void;
+  showDelete?: boolean;
 }
 
 export default function CareerTable({
@@ -24,6 +19,7 @@ export default function CareerTable({
   onResume,
   onStatus,
   onDelete,
+  showDelete = true,
 }: CareerTableProps) {
   if (applications.length === 0) {
     return (
@@ -38,37 +34,14 @@ export default function CareerTable({
       <table className="min-w-full">
         <thead className="bg-gray-100">
           <tr>
-            <th className="p-3 text-left">
-              Name
-            </th>
-
-            <th className="p-3 text-left">
-              Email
-            </th>
-
-            <th className="p-3 text-left">
-              Phone
-            </th>
-
-            <th className="p-3 text-left">
-              Job
-            </th>
-
-            <th className="p-3 text-left">
-              Experience
-            </th>
-
-            <th className="p-3 text-left">
-              Status
-            </th>
-
-            <th className="p-3 text-left">
-              Applied
-            </th>
-
-            <th className="p-3 text-left">
-              Actions
-            </th>
+            <th className="p-3 text-left">Name</th>
+            <th className="p-3 text-left">Email</th>
+            <th className="p-3 text-left">Phone</th>
+            <th className="p-3 text-left">Job</th>
+            <th className="p-3 text-left">Experience</th>
+            <th className="p-3 text-left">Status</th>
+            <th className="p-3 text-left">Applied</th>
+            <th className="p-3 text-left">Actions</th>
           </tr>
         </thead>
 
@@ -81,6 +54,7 @@ export default function CareerTable({
               onResume={onResume}
               onStatus={onStatus}
               onDelete={onDelete}
+              showDelete={showDelete}
             />
           ))}
         </tbody>

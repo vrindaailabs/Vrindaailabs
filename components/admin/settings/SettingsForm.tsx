@@ -2,30 +2,38 @@
 
 import { useState } from "react";
 
+import MediaSelectorDialog from
+  "@/components/admin/media/MediaSelectorDialog";
+
+import { mediaService } from "@/services/media.service";
+
+import type { Media } from "@/types/media";
+
 import type {
   SiteSettings,
   SiteSettingsRequest,
 } from "@/types/site-settings";
 
 interface SettingsFormProps {
-
   initialData?: SiteSettings | null;
 
   onSubmit: (
     request: SiteSettingsRequest
   ) => Promise<void>;
-
 }
 
 export default function SettingsForm({
-
   initialData,
-
   onSubmit,
-
 }: SettingsFormProps) {
 
   const [saving, setSaving] =
+    useState(false);
+
+  const [logoDialogOpen, setLogoDialogOpen] =
+    useState(false);
+
+  const [faviconDialogOpen, setFaviconDialogOpen] =
     useState(false);
 
   const [form, setForm] =
@@ -108,51 +116,88 @@ export default function SettingsForm({
 
       active:
         initialData?.active ?? true,
-
     });
 
   function handleChange(
-
     e: React.ChangeEvent<
       HTMLInputElement |
       HTMLTextAreaElement
     >
-
   ) {
 
-    const { name, value } =
-      e.target;
+    const {
+      name,
+      value,
+    } = e.target;
 
-    setForm((prev) => ({
-
-      ...prev,
-
+    setForm((previous) => ({
+      ...previous,
       [name]: value,
-
     }));
-
   }
 
   function handleCheckbox(
-
     e: React.ChangeEvent<HTMLInputElement>
-
   ) {
 
-    setForm((prev) => ({
-
-      ...prev,
-
+    setForm((previous) => ({
+      ...previous,
       active: e.target.checked,
+    }));
+  }
 
+  function handleLogoSelect(
+    selectedMedia: Media
+  ) {
+
+    const logoUrl =
+      mediaService.getFileUrl(
+        selectedMedia
+      );
+
+    setForm((previous) => ({
+      ...previous,
+      logoUrl,
     }));
 
+    setLogoDialogOpen(false);
+  }
+
+  function handleFaviconSelect(
+    selectedMedia: Media
+  ) {
+
+    const faviconUrl =
+      mediaService.getFileUrl(
+        selectedMedia
+      );
+
+    setForm((previous) => ({
+      ...previous,
+      faviconUrl,
+    }));
+
+    setFaviconDialogOpen(false);
+  }
+
+  function handleRemoveLogo() {
+
+    setForm((previous) => ({
+      ...previous,
+      logoUrl: "",
+    }));
+  }
+
+  function handleRemoveFavicon() {
+
+    setForm((previous) => ({
+      ...previous,
+      faviconUrl: "",
+    }));
   }
 
   async function handleSubmit(
-
     e: React.FormEvent
-
   ) {
 
     e.preventDefault();
@@ -168,371 +213,606 @@ export default function SettingsForm({
       setSaving(false);
 
     }
-
   }
 
   return (
+    <>
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-8"
+      >
 
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-8"
-    >
+        {/* =====================================================
+            COMPANY
+        ====================================================== */}
 
-      {/* Company */}
+        <section className="rounded-xl border bg-white p-6">
 
-      <section className="rounded-xl border bg-white p-6">
+          <h2 className="mb-6 text-xl font-bold">
+            Company Information
+          </h2>
 
-        <h2 className="mb-6 text-xl font-bold">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
 
-          Company Information
+            <Input
+              label="Company Name"
+              name="companyName"
+              value={form.companyName}
+              onChange={handleChange}
+            />
 
-        </h2>
+            <Input
+              label="Tagline"
+              name="tagline"
+              value={form.tagline}
+              onChange={handleChange}
+            />
 
-        <div className="grid grid-cols-2 gap-6">
+            <Input
+              label="Email"
+              name="email"
+              type="email"
+              value={form.email}
+              onChange={handleChange}
+            />
+
+            <Input
+              label="Phone"
+              name="phone"
+              value={form.phone}
+              onChange={handleChange}
+            />
+
+            <TextArea
+              label="Address"
+              name="address"
+              value={form.address}
+              rows={3}
+              onChange={handleChange}
+            />
+
+            <Input
+              label="Website"
+              name="website"
+              value={form.website}
+              onChange={handleChange}
+            />
+
+          </div>
+
+        </section>
+
+
+        {/* =====================================================
+            SOCIAL
+        ====================================================== */}
+
+        <section className="rounded-xl border bg-white p-6">
+
+          <h2 className="mb-6 text-xl font-bold">
+            Social Links
+          </h2>
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+
+            <Input
+              label="Facebook"
+              name="facebook"
+              value={form.facebook}
+              onChange={handleChange}
+            />
+
+            <Input
+              label="LinkedIn"
+              name="linkedin"
+              value={form.linkedin}
+              onChange={handleChange}
+            />
+
+            <Input
+              label="Instagram"
+              name="instagram"
+              value={form.instagram}
+              onChange={handleChange}
+            />
+
+            <Input
+              label="YouTube"
+              name="youtube"
+              value={form.youtube}
+              onChange={handleChange}
+            />
+
+            <Input
+              label="Twitter"
+              name="twitter"
+              value={form.twitter}
+              onChange={handleChange}
+            />
+
+          </div>
+
+        </section>
+
+
+        {/* =====================================================
+            BRANDING
+        ====================================================== */}
+
+        <section className="rounded-xl border bg-white p-6">
+
+          <h2 className="mb-2 text-xl font-bold">
+            Branding
+          </h2>
+
+          <p className="mb-6 text-sm text-gray-500">
+            Manage the main logo and favicon used across
+            the Vrinda AI Labs website.
+          </p>
+
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+
+            {/* LOGO */}
+
+            <div>
+
+              <label className="mb-3 block font-medium text-slate-900">
+                Website Logo
+              </label>
+
+              {form.logoUrl ? (
+
+                <div className="rounded-xl border bg-gray-50 p-4">
+
+                  <div className="flex flex-col gap-4">
+
+                    <div className="flex h-32 items-center justify-center rounded-lg border bg-white p-4">
+
+                      <img
+                        src={form.logoUrl}
+                        alt="Website logo"
+                        className="max-h-24 max-w-full object-contain"
+                      />
+
+                    </div>
+
+                    <div>
+
+                      <p className="font-medium text-slate-900">
+                        Logo Selected
+                      </p>
+
+                      <p className="mt-1 break-all text-xs text-gray-500">
+                        {form.logoUrl}
+                      </p>
+
+                    </div>
+
+                    <div className="flex flex-wrap gap-3">
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLogoDialogOpen(true)
+                        }
+                        disabled={saving}
+                        className="rounded-lg border px-4 py-2 text-sm font-medium text-gray-700 hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        Change Logo
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleRemoveLogo}
+                        disabled={saving}
+                        className="rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        Remove
+                      </button>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+              ) : (
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLogoDialogOpen(true)
+                  }
+                  disabled={saving}
+                  className="flex min-h-48 w-full items-center justify-center rounded-xl border-2 border-dashed border-gray-300 px-6 py-8 text-center transition hover:border-blue-500 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+
+                  <div>
+
+                    <p className="font-medium text-slate-900">
+                      Choose Website Logo
+                    </p>
+
+                    <p className="mt-2 text-sm text-gray-500">
+                      Select an existing image or upload
+                      a new logo from your computer.
+                    </p>
+
+                  </div>
+
+                </button>
+
+              )}
+
+            </div>
+
+
+            {/* FAVICON */}
+
+            <div>
+
+              <label className="mb-3 block font-medium text-slate-900">
+                Website Favicon
+              </label>
+
+              {form.faviconUrl ? (
+
+                <div className="rounded-xl border bg-gray-50 p-4">
+
+                  <div className="flex flex-col gap-4">
+
+                    <div className="flex h-32 items-center justify-center rounded-lg border bg-white p-4">
+
+                      <img
+                        src={form.faviconUrl}
+                        alt="Website favicon"
+                        className="h-20 w-20 object-contain"
+                      />
+
+                    </div>
+
+                    <div>
+
+                      <p className="font-medium text-slate-900">
+                        Favicon Selected
+                      </p>
+
+                      <p className="mt-1 break-all text-xs text-gray-500">
+                        {form.faviconUrl}
+                      </p>
+
+                    </div>
+
+                    <div className="flex flex-wrap gap-3">
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setFaviconDialogOpen(true)
+                        }
+                        disabled={saving}
+                        className="rounded-lg border px-4 py-2 text-sm font-medium text-gray-700 hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        Change Favicon
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleRemoveFavicon}
+                        disabled={saving}
+                        className="rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        Remove
+                      </button>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+              ) : (
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFaviconDialogOpen(true)
+                  }
+                  disabled={saving}
+                  className="flex min-h-48 w-full items-center justify-center rounded-xl border-2 border-dashed border-gray-300 px-6 py-8 text-center transition hover:border-blue-500 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+
+                  <div>
+
+                    <p className="font-medium text-slate-900">
+                      Choose Website Favicon
+                    </p>
+
+                    <p className="mt-2 text-sm text-gray-500">
+                      Select an existing image or upload
+                      a new favicon from your computer.
+                    </p>
+
+                  </div>
+
+                </button>
+
+              )}
+
+            </div>
+
+          </div>
+
+        </section>
+
+
+        {/* =====================================================
+            HERO
+        ====================================================== */}
+
+        <section className="rounded-xl border bg-white p-6">
+
+          <h2 className="mb-6 text-xl font-bold">
+            Hero Section
+          </h2>
 
           <Input
-            label="Company Name"
-            name="companyName"
-            value={form.companyName}
+            label="Hero Title"
+            name="heroTitle"
+            value={form.heroTitle}
             onChange={handleChange}
           />
 
-          <Input
-            label="Tagline"
-            name="tagline"
-            value={form.tagline}
-            onChange={handleChange}
-          />
+          <div className="mt-6">
 
-          <Input
-            label="Email"
-            name="email"
-            value={form.email}
-            onChange={handleChange}
-          />
+            <TextArea
+              label="Hero Subtitle"
+              name="heroSubtitle"
+              value={form.heroSubtitle}
+              rows={4}
+              onChange={handleChange}
+            />
 
-          <Input
-            label="Phone"
-            name="phone"
-            value={form.phone}
-            onChange={handleChange}
-          />
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+
+            <Input
+              label="Button Text"
+              name="heroButtonText"
+              value={form.heroButtonText}
+              onChange={handleChange}
+            />
+
+            <Input
+              label="Button URL"
+              name="heroButtonUrl"
+              value={form.heroButtonUrl}
+              onChange={handleChange}
+            />
+
+          </div>
+
+        </section>
+
+
+        {/* =====================================================
+            FOOTER
+        ====================================================== */}
+
+        <section className="rounded-xl border bg-white p-6">
+
+          <h2 className="mb-6 text-xl font-bold">
+            Footer
+          </h2>
 
           <TextArea
-            label="Address"
-            name="address"
-            value={form.address}
-            rows={3}
-            onChange={handleChange}
-          />
-
-          <Input
-            label="Website"
-            name="website"
-            value={form.website}
-            onChange={handleChange}
-          />
-
-        </div>
-
-      </section>
-
-      {/* Social */}
-
-      <section className="rounded-xl border bg-white p-6">
-
-        <h2 className="mb-6 text-xl font-bold">
-
-          Social Links
-
-        </h2>
-
-        <div className="grid grid-cols-2 gap-6">
-
-          <Input
-            label="Facebook"
-            name="facebook"
-            value={form.facebook}
-            onChange={handleChange}
-          />
-
-          <Input
-            label="LinkedIn"
-            name="linkedin"
-            value={form.linkedin}
-            onChange={handleChange}
-          />
-
-          <Input
-            label="Instagram"
-            name="instagram"
-            value={form.instagram}
-            onChange={handleChange}
-          />
-
-          <Input
-            label="YouTube"
-            name="youtube"
-            value={form.youtube}
-            onChange={handleChange}
-          />
-
-          <Input
-            label="Twitter"
-            name="twitter"
-            value={form.twitter}
-            onChange={handleChange}
-          />
-
-        </div>
-
-      </section>
-
-      {/* Branding */}
-
-      <section className="rounded-xl border bg-white p-6">
-
-        <h2 className="mb-6 text-xl font-bold">
-
-          Branding
-
-        </h2>
-
-        <div className="grid grid-cols-2 gap-6">
-
-          <Input
-            label="Logo URL"
-            name="logoUrl"
-            value={form.logoUrl}
-            onChange={handleChange}
-          />
-
-          <Input
-            label="Favicon URL"
-            name="faviconUrl"
-            value={form.faviconUrl}
-            onChange={handleChange}
-          />
-
-        </div>
-
-      </section>
-
-      {/* Hero */}
-
-      <section className="rounded-xl border bg-white p-6">
-
-        <h2 className="mb-6 text-xl font-bold">
-
-          Hero Section
-
-        </h2>
-
-        <Input
-          label="Hero Title"
-          name="heroTitle"
-          value={form.heroTitle}
-          onChange={handleChange}
-        />
-
-        <div className="mt-6">
-
-          <TextArea
-            label="Hero Subtitle"
-            name="heroSubtitle"
-            value={form.heroSubtitle}
+            label="Footer Description"
+            name="footerDescription"
+            value={form.footerDescription}
             rows={4}
             onChange={handleChange}
           />
 
-        </div>
+          <div className="mt-6">
 
-        <div className="mt-6 grid grid-cols-2 gap-6">
+            <Input
+              label="Copyright"
+              name="copyrightText"
+              value={form.copyrightText}
+              onChange={handleChange}
+            />
+
+          </div>
+
+        </section>
+
+
+        {/* =====================================================
+            SEO
+        ====================================================== */}
+
+        <section className="rounded-xl border bg-white p-6">
+
+          <h2 className="mb-6 text-xl font-bold">
+            SEO
+          </h2>
 
           <Input
-            label="Button Text"
-            name="heroButtonText"
-            value={form.heroButtonText}
+            label="SEO Title"
+            name="seoTitle"
+            value={form.seoTitle}
             onChange={handleChange}
           />
 
-          <Input
-            label="Button URL"
-            name="heroButtonUrl"
-            value={form.heroButtonUrl}
-            onChange={handleChange}
-          />
+          <div className="mt-6">
 
-        </div>
+            <TextArea
+              label="SEO Description"
+              name="seoDescription"
+              value={form.seoDescription}
+              rows={3}
+              onChange={handleChange}
+            />
 
-      </section>
+          </div>
 
-      {/* Footer */}
+          <div className="mt-6">
 
-      <section className="rounded-xl border bg-white p-6">
+            <Input
+              label="SEO Keywords"
+              name="seoKeywords"
+              value={form.seoKeywords}
+              onChange={handleChange}
+            />
 
-        <h2 className="mb-6 text-xl font-bold">
+          </div>
 
-          Footer
+        </section>
 
-        </h2>
 
-        <TextArea
-          label="Footer Description"
-          name="footerDescription"
-          value={form.footerDescription}
-          rows={4}
-          onChange={handleChange}
-        />
+        {/* =====================================================
+            ANALYTICS
+        ====================================================== */}
 
-        <div className="mt-6">
+        <section className="rounded-xl border bg-white p-6">
 
-          <Input
-            label="Copyright"
-            name="copyrightText"
-            value={form.copyrightText}
-            onChange={handleChange}
-          />
+          <h2 className="mb-6 text-xl font-bold">
+            Analytics
+          </h2>
 
-        </div>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
 
-      </section>
+            <Input
+              label="Google Analytics ID"
+              name="googleAnalyticsId"
+              value={form.googleAnalyticsId}
+              onChange={handleChange}
+            />
 
-      {/* SEO */}
+            <Input
+              label="Google Tag Manager ID"
+              name="googleTagManagerId"
+              value={form.googleTagManagerId}
+              onChange={handleChange}
+            />
 
-      <section className="rounded-xl border bg-white p-6">
+          </div>
 
-        <h2 className="mb-6 text-xl font-bold">
+        </section>
 
-          SEO
 
-        </h2>
+        {/* =====================================================
+            GOOGLE MAPS
+        ====================================================== */}
 
-        <Input
-          label="SEO Title"
-          name="seoTitle"
-          value={form.seoTitle}
-          onChange={handleChange}
-        />
+        <section className="rounded-xl border bg-white p-6">
 
-        <div className="mt-6">
+          <h2 className="mb-6 text-xl font-bold">
+            Google Maps
+          </h2>
 
           <TextArea
-            label="SEO Description"
-            name="seoDescription"
-            value={form.seoDescription}
+            label="Google Maps URL"
+            name="googleMapsUrl"
+            value={form.googleMapsUrl}
             rows={3}
             onChange={handleChange}
           />
 
-        </div>
+        </section>
 
-        <div className="mt-6">
 
-          <Input
-            label="SEO Keywords"
-            name="seoKeywords"
-            value={form.seoKeywords}
-            onChange={handleChange}
-          />
+        {/* =====================================================
+            WEBSITE STATUS
+        ====================================================== */}
 
-        </div>
+        <div className="rounded-xl border bg-white p-6">
 
-      </section>
+          <label className="flex cursor-pointer items-center gap-3">
 
-      {/* Analytics */}
+            <input
+              id="active"
+              type="checkbox"
+              checked={form.active}
+              onChange={handleCheckbox}
+              disabled={saving}
+              className="h-4 w-4 rounded"
+            />
 
-      <section className="rounded-xl border bg-white p-6">
+            <span className="font-medium text-slate-900">
+              Website Active
+            </span>
 
-        <h2 className="mb-6 text-xl font-bold">
+          </label>
 
-          Analytics
-
-        </h2>
-
-        <div className="grid grid-cols-2 gap-6">
-
-          <Input
-            label="Google Analytics ID"
-            name="googleAnalyticsId"
-            value={form.googleAnalyticsId}
-            onChange={handleChange}
-          />
-
-          <Input
-            label="Google Tag Manager ID"
-            name="googleTagManagerId"
-            value={form.googleTagManagerId}
-            onChange={handleChange}
-          />
+          <p className="ml-7 mt-1 text-sm text-gray-500">
+            Enable or disable the website globally.
+          </p>
 
         </div>
 
-      </section>
 
-      {/* Maps */}
+        {/* =====================================================
+            SAVE
+        ====================================================== */}
 
-      <section className="rounded-xl border bg-white p-6">
+        <div className="flex justify-end">
 
-        <h2 className="mb-6 text-xl font-bold">
+          <button
+            type="submit"
+            disabled={saving}
+            className="rounded-lg bg-blue-600 px-8 py-3 font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
 
-          Google Maps
+            {saving
+              ? "Saving..."
+              : "Save Settings"}
 
-        </h2>
+          </button>
 
-        <TextArea
-          label="Google Maps URL"
-          name="googleMapsUrl"
-          value={form.googleMapsUrl}
-          rows={3}
-          onChange={handleChange}
-        />
+        </div>
 
-      </section>
+      </form>
 
-      <div className="flex items-center gap-3">
 
-        <input
+      {/* =======================================================
+          LOGO MEDIA SELECTOR
+      ======================================================== */}
 
-          id="active"
+      <MediaSelectorDialog
+        open={logoDialogOpen}
+        onClose={() =>
+          setLogoDialogOpen(false)
+        }
+        onSelect={handleLogoSelect}
+        folder="settings"
+        title="Select Website Logo"
+      />
 
-          type="checkbox"
 
-          checked={form.active}
+      {/* =======================================================
+          FAVICON MEDIA SELECTOR
+      ======================================================== */}
 
-          onChange={handleCheckbox}
+      <MediaSelectorDialog
+        open={faviconDialogOpen}
+        onClose={() =>
+          setFaviconDialogOpen(false)
+        }
+        onSelect={handleFaviconSelect}
+        folder="settings"
+        title="Select Website Favicon"
+      />
 
-        />
-
-        <label htmlFor="active">
-
-          Website Active
-
-        </label>
-
-      </div>
-
-      <button
-
-        type="submit"
-
-        disabled={saving}
-
-        className="rounded-lg bg-blue-600 px-8 py-3 text-white hover:bg-blue-700"
-
-      >
-
-        {saving
-          ? "Saving..."
-          : "Save Settings"}
-
-      </button>
-
-    </form>
-
+    </>
   );
-
 }
+
+
+/* =============================================================
+   INPUT COMPONENT
+============================================================= */
 
 interface InputProps {
 
@@ -542,51 +822,50 @@ interface InputProps {
 
   value: string;
 
+  type?: string;
+
   onChange: (
     e: React.ChangeEvent<HTMLInputElement>
   ) => void;
-
 }
 
 function Input({
-
   label,
-
   name,
-
   value,
-
+  type = "text",
   onChange,
-
 }: InputProps) {
 
   return (
 
     <div>
 
-      <label className="mb-2 block font-medium">
-
+      <label
+        htmlFor={name}
+        className="mb-2 block font-medium text-slate-900"
+      >
         {label}
-
       </label>
 
       <input
-
+        id={name}
+        type={type}
         name={name}
-
         value={value}
-
         onChange={onChange}
-
-        className="w-full rounded-lg border px-4 py-3"
-
+        className="w-full rounded-lg border px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
       />
 
     </div>
 
   );
-
 }
+
+
+/* =============================================================
+   TEXTAREA COMPONENT
+============================================================= */
 
 interface TextAreaProps {
 
@@ -601,49 +880,37 @@ interface TextAreaProps {
   onChange: (
     e: React.ChangeEvent<HTMLTextAreaElement>
   ) => void;
-
 }
 
 function TextArea({
-
   label,
-
   name,
-
   value,
-
   rows,
-
   onChange,
-
 }: TextAreaProps) {
 
   return (
 
     <div>
 
-      <label className="mb-2 block font-medium">
-
+      <label
+        htmlFor={name}
+        className="mb-2 block font-medium text-slate-900"
+      >
         {label}
-
       </label>
 
       <textarea
-
+        id={name}
         name={name}
-
         value={value}
-
         rows={rows}
-
         onChange={onChange}
-
-        className="w-full rounded-lg border px-4 py-3"
-
+        className="w-full rounded-lg border px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
       />
 
     </div>
 
   );
-
 }

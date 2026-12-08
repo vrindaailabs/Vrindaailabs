@@ -5,6 +5,7 @@ import {
   MonthlyApplicationApiResponse,
   RecentApplicationApiResponse,
   StatusCountApiResponse,
+  CmsDashboardApiResponse,
 } from "@/types/dashboard";
 
 export const dashboardService = {
@@ -52,6 +53,18 @@ export const dashboardService = {
     const response =
       await api.get<RecentApplicationApiResponse>(
         "/dashboard/recent-applications"
+      );
+
+    return response.data;
+  },
+
+  /**
+   * CMS Dashboard Overview
+   */
+  async getCmsDashboardOverview() {
+    const response =
+      await api.get<CmsDashboardApiResponse>(
+        "/dashboard/cms-overview"
       );
 
     return response.data;

@@ -2,12 +2,21 @@
 
 import { useState } from "react";
 
-import type { Media } from "@/types/media";
+import type {
+  Media,
+} from "@/types/media";
+
+import {
+  mediaService,
+} from "@/services/media.service";
 
 interface DeleteMediaDialogProps {
   open: boolean;
+
   media: Media | null;
+
   onClose: () => void;
+
   onConfirm: () => Promise<void>;
 }
 
@@ -27,6 +36,9 @@ export default function DeleteMediaDialog({
     return null;
   }
 
+  const fileUrl =
+    mediaService.getFileUrl(media);
+
   async function handleConfirm() {
     setError("");
     setDeleting(true);
@@ -34,7 +46,10 @@ export default function DeleteMediaDialog({
     try {
       await onConfirm();
     } catch (deleteError) {
-      console.error(deleteError);
+      console.error(
+        "Failed to delete media:",
+        deleteError
+      );
 
       setError(
         "Failed to delete the media file. Please try again."
@@ -55,6 +70,7 @@ export default function DeleteMediaDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+
       <div className="w-full max-w-md rounded-xl bg-white shadow-2xl">
 
         <div className="border-b px-6 py-5">
@@ -68,7 +84,7 @@ export default function DeleteMediaDialog({
           {media.contentType.startsWith("image/") && (
             <div className="flex justify-center">
               <img
-                src={media.fileUrl}
+                src={fileUrl}
                 alt={
                   media.altText ||
                   media.originalFileName
@@ -79,8 +95,7 @@ export default function DeleteMediaDialog({
           )}
 
           <p className="text-gray-700">
-            Are you sure you want to delete
-            {" "}
+            Are you sure you want to delete{" "}
             <span className="font-semibold text-slate-900">
               {media.originalFileName}
             </span>

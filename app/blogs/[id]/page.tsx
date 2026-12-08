@@ -1,217 +1,269 @@
-"use client";
-
+import BACKEND_URL from "@/lib/backend";
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { notFound } from "next/navigation";
 
+import Container from "@/components/ui/Container";
 import { blogService } from "@/services/blog.service";
 
 import type { Blog } from "@/types/blog";
 
-export default function BlogDetailsPage() {
-  const params = useParams();
+interface BlogDetailPageProps {
+  params: Promise<{
+    id: string;
+  }>;
+}
 
-  const idParam = params?.id;
+function getImageUrl(imageUrl: string): string {
+  if (!imageUrl) {
+    return "";
+  }
 
-  const id =
-    typeof idParam === "string"
-      ? Number(idParam)
-      : NaN;
+  const backendUrl = BACKEND_URL;
 
-  const [blog, setBlog] =
-    useState<Blog | null>(null);
+  if (imageUrl.startsWith(`${backendUrl}/uploads/`)) {
+    return imageUrl.replace(backendUrl, "");
+  }
 
-  const [loading, setLoading] =
-    useState(true);
+  return imageUrl;
+}
 
-  const [error, setError] =
-    useState("");
+function formatDate(date: string): string {
+  return new Date(date).toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+}
 
-  useEffect(() => {
-    let cancelled = false;
+export async function generateMetadata({
+  params,
+}: BlogDetailPageProps): Promise<Metadata> {
+  const { id } = await params;
+  const blogId = Number(id);
 
-    async function loadBlog() {
-      if (!Number.isFinite(id)) {
-        if (!cancelled) {
-          setError("Invalid blog.");
-          setLoading(false);
-        }
+  if (!Number.isInteger(blogId) || blogId <= 0) {
+    return {
+      title: "Blog Not Found | Vrinda AI Labs",
+      description: "The requested article could not be found.",
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
+  }
 
-        return;
-      }
+  try {
+    const response = await blogService.getById(blogId);
+    const blog = response.data;
 
-      try {
-        setLoading(true);
-        setError("");
-
-        const response =
-          await blogService.getById(id);
-
-        if (!cancelled) {
-          const loadedBlog =
-            response.data;
-
-          /*
-           * Public users should not be able
-           * to view unpublished blogs.
-           */
-          if (!loadedBlog.published) {
-            setBlog(null);
-            setError(
-              "This blog is not available."
-            );
-          } else {
-            setBlog(loadedBlog);
-          }
-        }
-      } catch (error) {
-        console.error(
-          "Failed to load blog:",
-          error
-        );
-
-        if (!cancelled) {
-          setError(
-            "Blog not found."
-          );
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
+    if (!blog || !blog.published) {
+      return {
+        title: "Blog Not Found | Vrinda AI Labs",
+        description: "The requested article could not be found.",
+        robots: {
+          index: false,
+          follow: false,
+        },
+      };
     }
 
-    void loadBlog();
+    const imageUrl = blog.imageUrl
+      ? getImageUrl(blog.imageUrl)
+      : undefined;
 
-    return () => {
-      cancelled = true;
+    return {
+      title: blog.title,
+      description: blog.shortDescription,
+
+      alternates: {
+        canonical: `/blogs/${blog.id}`,
+      },
+
+      openGraph: {
+        type: "article",
+        title: blog.title,
+        description: blog.shortDescription,
+        url: `/blogs/${blog.id}`,
+        siteName: "Vrinda AI Labs",
+        locale: "en_IN",
+        publishedTime: blog.createdAt,
+        ...(imageUrl
+          ? {
+              images: [
+                {
+                  url: imageUrl,
+                  alt: blog.title,
+                },
+              ],
+            }
+          : {}),
+      },
+
+      twitter: {
+        card: imageUrl
+          ? "summary_large_image"
+          : "summary",
+        title: blog.title,
+        description: blog.shortDescription,
+        ...(imageUrl
+          ? {
+              images: [imageUrl],
+            }
+          : {}),
+      },
     };
-  }, [id]);
+  } catch {
+    return {
+      title: "Blog Not Found | Vrinda AI Labs",
+      description: "The requested article could not be found.",
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
+  }
+}
 
-  if (loading) {
-    return (
-      <main className="min-h-screen bg-white">
+export default async function BlogDetailsPage({
+  params,
+}: BlogDetailPageProps) {
+  const { id } = await params;
+  const blogId = Number(id);
 
-        <section className="mx-auto max-w-4xl px-6 py-20">
-
-          <p className="text-center text-gray-500">
-            Loading blog...
-          </p>
-
-        </section>
-
-      </main>
-    );
+  if (!Number.isInteger(blogId) || blogId <= 0) {
+    notFound();
   }
 
-  if (error || !blog) {
-    return (
-      <main className="min-h-screen bg-gray-50">
+  let blog: Blog | null = null;
 
-        <section className="mx-auto max-w-3xl px-6 py-20">
+  try {
+    const response = await blogService.getById(blogId);
 
-          <div className="rounded-xl border bg-white p-10 text-center shadow-sm">
-
-            <h1 className="text-2xl font-bold text-gray-900">
-              Blog Not Found
-            </h1>
-
-            <p className="mt-3 text-gray-500">
-              {error ||
-                "The requested blog could not be found."}
-            </p>
-
-            <Link
-              href="/blogs"
-              className="mt-6 inline-block rounded-lg bg-blue-600 px-5 py-3 font-medium text-white hover:bg-blue-700"
-            >
-              ← Back to Blogs
-            </Link>
-
-          </div>
-
-        </section>
-
-      </main>
-    );
+    if (response.data?.published) {
+      blog = response.data;
+    }
+  } catch (error) {
+    console.error("Failed to load blog:", error);
   }
+
+  if (!blog) {
+    notFound();
+  }
+
+  const imageUrl = blog.imageUrl
+    ? getImageUrl(blog.imageUrl)
+    : "";
 
   return (
     <main className="min-h-screen bg-white">
+      <article aria-labelledby="blog-title">
 
-      {/* Article Header */}
+        {/* =========================
+            ARTICLE HEADER
+        ========================== */}
 
-      <article>
+        <header className="border-b bg-gradient-to-b from-blue-50 via-white to-white">
+          <Container>
+            <div className="mx-auto max-w-4xl py-14 sm:py-20">
 
-        <header className="border-b bg-gray-50">
+              <Link
+                href="/blogs"
+                className="inline-flex rounded-md text-sm font-semibold text-blue-600 transition hover:text-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+              >
+                ← Back to Insights
+              </Link>
 
-          <div className="mx-auto max-w-4xl px-6 py-14">
+              <time
+                className="mt-8 block text-xs font-medium uppercase tracking-[0.16em] text-gray-500"
+                dateTime={blog.createdAt}
+              >
+                {formatDate(blog.createdAt)}
+              </time>
 
-            <Link
-              href="/blogs"
-              className="text-sm font-medium text-blue-600 hover:text-blue-800"
-            >
-              ← Back to Blogs
-            </Link>
+              <h1
+                id="blog-title"
+                className="mt-4 text-4xl font-bold leading-tight tracking-tight text-slate-900 sm:text-5xl lg:text-6xl"
+              >
+                {blog.title}
+              </h1>
 
-            <p className="mt-8 text-sm text-gray-500">
+              <p className="mt-6 text-lg leading-8 text-gray-600 sm:text-xl">
+                {blog.shortDescription}
+              </p>
 
-              {new Date(
-                blog.createdAt
-              ).toLocaleDateString(
-                "en-IN",
-                {
-                  day: "2-digit",
-                  month: "long",
-                  year: "numeric",
-                }
-              )}
-
-            </p>
-
-            <h1 className="mt-3 text-4xl font-bold leading-tight text-gray-900 md:text-5xl">
-              {blog.title}
-            </h1>
-
-            <p className="mt-5 text-xl leading-8 text-gray-600">
-              {blog.shortDescription}
-            </p>
-
-          </div>
-
+            </div>
+          </Container>
         </header>
 
-        {/* Featured Image */}
+        {/* =========================
+            FEATURED IMAGE
+        ========================== */}
 
-        {blog.imageUrl && (
+        {imageUrl && (
+          <div className="mx-auto max-w-5xl px-6 py-10 sm:py-12">
+            <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-slate-100 shadow-lg">
 
-          <div className="mx-auto max-w-5xl px-6 py-10">
+              <Image
+                src={imageUrl}
+                alt={`${blog.title} - Vrinda AI Labs`}
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 1024px"
+                className="object-cover"
+              />
 
-            <img
-              src={blog.imageUrl}
-              alt={blog.title}
-              className="max-h-[550px] w-full rounded-2xl object-cover shadow"
-            />
-
+            </div>
           </div>
-
         )}
 
-        {/* Article Content */}
+        {/* =========================
+            ARTICLE CONTENT
+        ========================== */}
 
-        <div className="mx-auto max-w-4xl px-6 pb-20">
+        <section
+          aria-labelledby="blog-content-title"
+          className="px-6 pb-20 sm:pb-24"
+        >
+          <div className="mx-auto max-w-3xl">
 
-          <div className="whitespace-pre-wrap text-lg leading-8 text-gray-700">
+            <h2
+              id="blog-content-title"
+              className="sr-only"
+            >
+              Article content
+            </h2>
 
-            {blog.content}
+            <div className="whitespace-pre-wrap text-base leading-8 text-gray-700 sm:text-lg sm:leading-9">
+              {blog.content}
+            </div>
+
+            {/* Bottom CTA */}
+
+            <div className="mt-14 rounded-2xl bg-slate-900 p-8 sm:p-10">
+              <h2 className="text-2xl font-bold text-white sm:text-3xl">
+                Interested in AI and automation?
+              </h2>
+
+              <p className="mt-4 max-w-2xl leading-7 text-slate-300">
+                Talk to Vrinda AI Labs about your
+                business requirements and explore
+                practical technology solutions.
+              </p>
+
+              <Link
+                href="/contact"
+                className="mt-6 inline-flex rounded-lg bg-white px-6 py-3 font-semibold text-slate-900 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+              >
+                Talk to Us
+              </Link>
+            </div>
 
           </div>
-
-        </div>
+        </section>
 
       </article>
-
     </main>
   );
 }

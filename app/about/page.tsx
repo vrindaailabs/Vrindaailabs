@@ -9,9 +9,9 @@ import OurProcess from "@/components/about/OurProcess";
 import AboutCTA from "@/components/about/AboutCTA";
 
 export const metadata: Metadata = {
-  title: "About",
+  title: "About Vrinda AI Labs",
   description:
-    "Learn about Vrinda AI Labs, our mission, vision, values, and how we help businesses grow through AI, automation, enterprise software, and digital transformation.",
+    "Learn about Vrinda AI Labs, our mission, vision, values, and approach to building practical AI, intelligent automation, enterprise software, and digital solutions.",
 };
 
 export default function AboutPage() {

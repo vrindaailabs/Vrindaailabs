@@ -7,14 +7,11 @@ import type {
 } from "@/types/service";
 
 class ServiceService {
-
   /**
    * Get all services.
    *
-   * Public endpoint.
-   *
-   * Admin uses this to manage all services.
-   * Public website filters active services.
+   * Admin uses this endpoint to manage
+   * both active and inactive services.
    */
   async getAll(): Promise<ServiceListResponse> {
     const response =
@@ -26,14 +23,11 @@ class ServiceService {
   }
 
   /**
-   * Get single service by ID.
-   *
-   * Public endpoint.
+   * Get a service by ID.
    */
   async getById(
     id: number
   ): Promise<ServiceResponse> {
-
     const response =
       await api.get<ServiceResponse>(
         `/services/${id}`
@@ -43,14 +37,11 @@ class ServiceService {
   }
 
   /**
-   * Create service.
-   *
-   * ADMIN only.
+   * Create a service.
    */
   async create(
     request: ServiceRequest
   ): Promise<ServiceResponse> {
-
     const response =
       await api.post<ServiceResponse>(
         "/services",
@@ -61,15 +52,12 @@ class ServiceService {
   }
 
   /**
-   * Update service.
-   *
-   * ADMIN only.
+   * Update a service.
    */
   async update(
     id: number,
     request: ServiceRequest
   ): Promise<ServiceResponse> {
-
     const response =
       await api.put<ServiceResponse>(
         `/services/${id}`,
@@ -80,14 +68,11 @@ class ServiceService {
   }
 
   /**
-   * Delete service.
-   *
-   * ADMIN only.
+   * Delete a service.
    */
   async delete(
     id: number
   ): Promise<void> {
-
     await api.delete(
       `/services/${id}`
     );
@@ -96,3 +81,5 @@ class ServiceService {
 
 export const serviceService =
   new ServiceService();
+
+export default serviceService;

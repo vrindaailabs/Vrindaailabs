@@ -1,12 +1,9 @@
+import { API_BASE_URL } from "@/lib/backend";
 import axios, {
   AxiosError,
   AxiosHeaders,
   InternalAxiosRequestConfig,
 } from "axios";
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ??
-  "http://localhost:8080/api";
 
 /**
  * Main API client.
@@ -55,17 +52,14 @@ interface RefreshResponse {
   };
 }
 
-interface RetryRequestConfig
-  extends InternalAxiosRequestConfig {
+interface RetryRequestConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
 }
 
 /**
  * Check whether URL is an authentication endpoint.
  */
-function isPublicAuthEndpoint(
-  url?: string
-): boolean {
+function isPublicAuthEndpoint(url?: string): boolean {
   if (!url) {
     return false;
   }
@@ -129,39 +123,79 @@ function redirectToLogin(): void {
  *
  * Prevents multiple simultaneous refresh requests.
  */
-let refreshPromise: Promise<string> | null =
-  null;
+let refreshPromise: Promise<string> | null = null;
 
 /**
  * Request interceptor.
  *
  * Adds Authorization header to protected API requests.
+ *
+ * IMPORTANT:
+ * FormData requests must NOT use application/json.
+ * The browser/Axios must automatically set:
+ *
+ * multipart/form-data; boundary=...
+ *
+ * Therefore Content-Type is removed when the request body
+ * is FormData.
  */
 api.interceptors.request.use(
   (
     config: InternalAxiosRequestConfig
   ): InternalAxiosRequestConfig => {
-    if (typeof window === "undefined") {
-      return config;
+    const headers = AxiosHeaders.from(config.headers);
+
+    /**
+     * IMPORTANT:
+     * Media uploads use FormData.
+     *
+     * Do not force application/json on FormData requests.
+     */
+    if (
+      typeof FormData !== "undefined" &&
+      config.data instanceof FormData
+    ) {
+      headers.delete("Content-Type");
+    } else {
+      /**
+       * Normal API requests use JSON.
+       */
+      if (!headers.has("Content-Type")) {
+        headers.set(
+          "Content-Type",
+          "application/json"
+        );
+      }
     }
 
-    if (isPublicAuthEndpoint(config.url)) {
-      return config;
-    }
-
-    const token = getAccessToken();
-
-    if (token) {
-      const headers =
-        AxiosHeaders.from(config.headers);
-
+    /**
+     * Accept JSON response from backend.
+     */
+    if (!headers.has("Accept")) {
       headers.set(
-        "Authorization",
-        `Bearer ${token}`
+        "Accept",
+        "application/json"
       );
-
-      config.headers = headers;
     }
+
+    /**
+     * Add Authorization header for protected APIs.
+     */
+    if (
+      typeof window !== "undefined" &&
+      !isPublicAuthEndpoint(config.url)
+    ) {
+      const token = getAccessToken();
+
+      if (token) {
+        headers.set(
+          "Authorization",
+          `Bearer ${token}`
+        );
+      }
+    }
+
+    config.headers = headers;
 
     return config;
   },
@@ -226,8 +260,11 @@ api.interceptors.response.use(
         refreshPromise = refreshApi
           .post<RefreshResponse>(
             "/auth/refresh-token",
+            null,
             {
-              refreshToken,
+              params: {
+                refreshToken,
+              },
             }
           )
           .then((response) => {
@@ -270,6 +307,18 @@ api.interceptors.response.use(
         "Authorization",
         `Bearer ${newAccessToken}`
       );
+
+      /**
+       * If the original request was FormData,
+       * make sure Content-Type is not forced to JSON
+       * when retrying the request.
+       */
+      if (
+        typeof FormData !== "undefined" &&
+        originalRequest.data instanceof FormData
+      ) {
+        headers.delete("Content-Type");
+      }
 
       originalRequest.headers = headers;
 

@@ -14,7 +14,7 @@ export default function SubmitButton({
       type="submit"
       disabled={isLoading}
       aria-busy={isLoading}
-      className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+      className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
     >
       {isLoading && (
         <svg
@@ -41,7 +41,11 @@ export default function SubmitButton({
         </svg>
       )}
 
-      {isLoading ? loadingText : text}
+      <span>
+        {isLoading
+          ? loadingText
+          : text}
+      </span>
     </button>
   );
 }

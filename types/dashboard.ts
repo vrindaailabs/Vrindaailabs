@@ -44,6 +44,7 @@ export interface RecentApplicationResponse {
   fullName: string;
   email: string;
   jobTitle: string;
+
   candidateStatus:
     | "APPLIED"
     | "SHORTLISTED"
@@ -55,6 +56,26 @@ export interface RecentApplicationResponse {
   resumeFileName: string;
 
   appliedAt: string;
+}
+
+/**
+ * CMS Dashboard Overview
+ */
+export interface CmsDashboardResponse {
+  totalServices: number;
+  activeServices: number;
+
+  totalProducts: number;
+  activeProducts: number;
+
+  totalIndustries: number;
+  activeIndustries: number;
+
+  totalBlogs: number;
+  publishedBlogs: number;
+
+  totalMedia: number;
+  activeMedia: number;
 }
 
 /**
@@ -72,3 +93,6 @@ export type MonthlyApplicationApiResponse =
 
 export type RecentApplicationApiResponse =
   ApiResponse<RecentApplicationResponse[]>;
+
+export type CmsDashboardApiResponse =
+  ApiResponse<CmsDashboardResponse>;

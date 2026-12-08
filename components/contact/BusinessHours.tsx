@@ -13,52 +13,57 @@ const schedule = [
 
 export default function BusinessHours() {
   return (
-    <section className="bg-white py-24">
+    <section className="bg-slate-50 py-20 sm:py-24">
       <Container>
         <div className="mx-auto max-w-3xl text-center">
-          <span className="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold uppercase tracking-wider text-blue-700">
+          <span className="inline-flex rounded-full bg-blue-50 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-blue-700 sm:text-sm">
             Business Hours
           </span>
 
-          <h2 className="mt-6 text-4xl font-bold text-slate-900">
+          <h2 className="mt-6 text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
             When You Can Reach Us
           </h2>
 
-          <p className="mt-6 leading-8 text-gray-600">
-            Our team is available during the following business hours. For urgent
-            inquiries outside these hours, you can still submit the contact form,
-            and We&apos;ll respond on the next business day.
+          <p className="mt-6 text-base leading-7 text-gray-600 sm:text-lg sm:leading-8">
+            Our regular business hours are listed below. You can also use the
+            contact form to share your requirements at any time.
           </p>
         </div>
 
-        <div className="mx-auto mt-16 max-w-2xl">
-          <Card className="p-0 overflow-hidden">
-            {schedule.map((item, index) => (
-              <div
-                key={item.day}
-                className={`flex items-center justify-between px-8 py-5 ${
-                  index !== schedule.length - 1
-                    ? "border-b border-gray-200"
-                    : ""
-                }`}
-              >
-                <span className="font-semibold text-slate-900">
-                  {item.day}
-                </span>
+        <div className="mx-auto mt-12 max-w-2xl sm:mt-16">
+          <Card className="overflow-hidden border border-slate-200 p-0 shadow-sm">
+            {schedule.map((item, index) => {
+              const isClosed = item.hours === "Closed";
+              const isAppointment =
+                item.hours === "By Appointment";
 
-                <span
-                  className={`font-medium ${
-                    item.hours === "Closed"
-                      ? "text-red-600"
-                      : item.hours === "By Appointment"
-                      ? "text-blue-600"
-                      : "text-gray-700"
+              return (
+                <div
+                  key={item.day}
+                  className={`flex items-center justify-between gap-6 px-6 py-5 sm:px-8 ${
+                    index !== schedule.length - 1
+                      ? "border-b border-slate-200"
+                      : ""
                   }`}
                 >
-                  {item.hours}
-                </span>
-              </div>
-            ))}
+                  <span className="font-semibold text-slate-900">
+                    {item.day}
+                  </span>
+
+                  <span
+                    className={`text-right text-sm font-medium sm:text-base ${
+                      isClosed
+                        ? "text-gray-400"
+                        : isAppointment
+                          ? "text-blue-600"
+                          : "text-gray-700"
+                    }`}
+                  >
+                    {item.hours}
+                  </span>
+                </div>
+              );
+            })}
           </Card>
         </div>
       </Container>

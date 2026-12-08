@@ -4,54 +4,73 @@ import Button from "@/components/ui/Button";
 
 export default function OfficeLocation() {
   return (
-    <section className="bg-slate-50 py-24">
+    <section className="bg-white py-20 sm:py-24">
       <Container>
         <div className="mx-auto max-w-3xl text-center">
-          <span className="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold uppercase tracking-wider text-blue-700">
+          <span className="inline-flex rounded-full bg-blue-50 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-blue-700 sm:text-sm">
             Office Location
           </span>
 
-          <h2 className="mt-6 text-4xl font-bold text-slate-900">
-            Visit Our Office
+          <h2 className="mt-6 text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
+            Find Us in Bengaluru
           </h2>
 
-          <p className="mt-6 leading-8 text-gray-600">
-            We are based in Bengaluru, India, and work with businesses across
-            the globe. Schedule an appointment before visiting our office.
+          <p className="mt-6 text-base leading-7 text-gray-600 sm:text-lg sm:leading-8">
+            Vrinda AI Labs is based in Bengaluru, Karnataka. If you would like
+            to meet in person, please contact us and schedule an appointment
+            before visiting.
           </p>
         </div>
 
-        <div className="mt-16 grid gap-10 lg:grid-cols-2">
-          <Card>
-            <h3 className="text-2xl font-bold text-slate-900">
-              Vrinda AI Labs
-            </h3>
+        <div className="mt-12 grid gap-8 lg:mt-16 lg:grid-cols-2 lg:gap-10">
+          <Card className="border border-slate-200">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-blue-600">
+                Vrinda AI Labs
+              </p>
 
-            <div className="mt-8 space-y-5 text-gray-700">
-              <p>
-                <strong>Address</strong>
-                <br />
+              <h3 className="mt-3 text-2xl font-bold text-slate-900 sm:text-3xl">
                 Bengaluru, Karnataka
-                <br />
-                India
-              </p>
+              </h3>
+            </div>
 
-              <p>
-                <strong>Email</strong>
-                <br />
-                contact@vrindaailabs.com
-              </p>
+            <div className="mt-8 space-y-6 text-gray-700">
+              <div>
+                <p className="font-semibold text-slate-900">
+                  Location
+                </p>
 
-              <p>
-                <strong>Phone</strong>
-                <br />
-                +91 98765 43210
-              </p>
+                <p className="mt-1 leading-7">
+                  Bengaluru, Karnataka
+                  <br />
+                  India
+                </p>
+              </div>
+
+              <div>
+                <p className="font-semibold text-slate-900">
+                  Email
+                </p>
+
+                <p className="mt-1 leading-7">
+                  contact@vrindaailabs.com
+                </p>
+              </div>
+
+              <div>
+                <p className="font-semibold text-slate-900">
+                  Phone
+                </p>
+
+                <p className="mt-1 leading-7">
+                  +91 98765 43210
+                </p>
+              </div>
             </div>
 
             <div className="mt-10">
               <a
-                href="https://maps.google.com"
+                href="https://www.google.com/maps/search/?api=1&query=Bengaluru%2C%20Karnataka%2C%20India"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -62,14 +81,15 @@ export default function OfficeLocation() {
             </div>
           </Card>
 
-          <div className="overflow-hidden rounded-3xl border border-gray-200 shadow-lg">
+          <div className="min-h-[400px] overflow-hidden rounded-3xl border border-slate-200 bg-slate-100 shadow-lg sm:min-h-[500px]">
             <iframe
-              title="Vrinda AI Labs Location"
-              src="https://www.google.com/maps?q=Bengaluru,+Karnataka&output=embed"
+              title="Vrinda AI Labs location in Bengaluru"
+              src="https://www.google.com/maps?q=Bengaluru,+Karnataka,+India&output=embed"
               width="100%"
-              height="500"
+              height="100%"
               loading="lazy"
-              className="border-0"
+              className="min-h-[400px] border-0 sm:min-h-[500px]"
+              referrerPolicy="no-referrer-when-downgrade"
             />
           </div>
         </div>

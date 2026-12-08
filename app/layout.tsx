@@ -8,6 +8,8 @@ import ScrollToTop from "@/components/ui/ScrollToTop";
 
 import { getSiteSettings } from "@/lib/settings";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
 
@@ -15,32 +17,31 @@ export async function generateMetadata(): Promise<Metadata> {
     settings?.companyName?.trim() ||
     "Vrinda AI Labs";
 
-  const title =
+  const seoTitle =
     settings?.seoTitle?.trim() ||
     companyName;
 
   const description =
     settings?.seoDescription?.trim() ||
-    "Vrinda AI Labs helps businesses accelerate growth through AI, automation, software development, and digital transformation solutions.";
+    "Vrinda AI Labs builds practical AI, intelligent automation, enterprise software, and digital solutions for modern businesses.";
 
   const keywords =
     settings?.seoKeywords
       ?.split(",")
       .map((keyword) => keyword.trim())
-      .filter(Boolean);
+      .filter(Boolean) || [];
 
   const finalKeywords =
-    keywords && keywords.length > 0
+    keywords.length > 0
       ? keywords
       : [
-          "AI",
           "Artificial Intelligence",
-          "Automation",
+          "AI Solutions",
+          "Machine Learning",
+          "Intelligent Automation",
+          "Enterprise Software",
           "Software Development",
           "Digital Transformation",
-          "AI Solutions",
-          "Enterprise Software",
-          "Cloud Solutions",
           "Vrinda AI Labs",
         ];
 
@@ -53,8 +54,8 @@ export async function generateMetadata(): Promise<Metadata> {
     "/favicon.ico";
 
   const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    "http://localhost:3000";
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    "https://www.vrindaailabs.com";
 
   return {
     metadataBase: new URL(siteUrl),
@@ -75,7 +76,6 @@ export async function generateMetadata(): Promise<Metadata> {
     ],
 
     creator: companyName,
-
     publisher: companyName,
 
     robots: {
@@ -90,31 +90,23 @@ export async function generateMetadata(): Promise<Metadata> {
 
     openGraph: {
       type: "website",
-      locale: "en_US",
-      url: siteUrl,
+      locale: "en_IN",
       siteName: companyName,
-
-      title,
-
+      title: seoTitle,
       description,
-
+      url: siteUrl,
       images: [
         {
           url: logoUrl,
-          width: 1200,
-          height: 630,
-          alt: companyName,
+          alt: `${companyName} logo`,
         },
       ],
     },
 
     twitter: {
       card: "summary_large_image",
-
-      title,
-
+      title: seoTitle,
       description,
-
       images: [logoUrl],
     },
   };
@@ -127,23 +119,68 @@ export default async function RootLayout({
 }>) {
   const settings = await getSiteSettings();
 
+  const companyName =
+    settings?.companyName?.trim() ||
+    "Vrinda AI Labs";
+
+  const description =
+    settings?.seoDescription?.trim() ||
+    "Vrinda AI Labs builds practical AI, intelligent automation, enterprise software, and digital solutions for modern businesses.";
+
+  const logoUrl =
+    settings?.logoUrl?.trim() ||
+    "/images/logo.png";
+
+  const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    "https://www.vrindaailabs.com";
+
+  const organizationSchema = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: companyName,
+    url: siteUrl,
+    logo: new URL(logoUrl, siteUrl).toString(),
+    description,
+  };
+
+  const websiteSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: companyName,
+    url: siteUrl,
+    description,
+  };
+
   return (
     <html lang="en">
-
       <body className="min-h-screen bg-white text-slate-900 antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(
+              organizationSchema
+            ),
+          }}
+        />
+
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(
+              websiteSchema
+            ),
+          }}
+        />
 
         <Header settings={settings} />
 
-        <main>
-          {children}
-        </main>
+        <main>{children}</main>
 
         <Footer settings={settings} />
 
         <ScrollToTop />
-
       </body>
-
     </html>
   );
 }

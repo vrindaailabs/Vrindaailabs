@@ -1,7 +1,14 @@
+import BACKEND_URL from "@/lib/backend";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
 
+import Container from "@/components/ui/Container";
+
 import { industryService } from "@/services/industry.service";
+
+import type { Industry } from "@/types/industry";
 
 interface IndustryDetailPageProps {
   params: Promise<{
@@ -9,38 +16,91 @@ interface IndustryDetailPageProps {
   }>;
 }
 
+function getImageUrl(imageUrl: string): string {
+  if (!imageUrl) {
+    return "";
+  }
+
+  const backendUrl = BACKEND_URL;
+
+  if (imageUrl.startsWith(`${backendUrl}/uploads/`)) {
+    return imageUrl.replace(backendUrl, "");
+  }
+
+  return imageUrl;
+}
+
 export async function generateMetadata({
   params,
 }: IndustryDetailPageProps): Promise<Metadata> {
-
   const { id } = await params;
 
-  try {
+  const industryId = Number(id);
 
-    const response =
-      await industryService.getById(
-        Number(id)
-      );
-
-    const industry =
-      response.data;
-
+  if (!Number.isInteger(industryId) || industryId <= 0) {
     return {
-      title:
-        `${industry.name} | Vrinda AI Labs`,
-
+      title: "Industry Not Found | Vrinda AI Labs",
       description:
-        industry.shortDescription,
+        "The requested industry could not be found.",
+      robots: {
+        index: false,
+        follow: false,
+      },
     };
+  }
 
-  } catch {
+  try {
+    const response =
+      await industryService.getById(industryId);
+
+    const industry = response.data;
+
+    if (!industry || !industry.active) {
+      return {
+        title: "Industry Not Found | Vrinda AI Labs",
+        description:
+          "The requested industry could not be found.",
+        robots: {
+          index: false,
+          follow: false,
+        },
+      };
+    }
+
+    const title = `${industry.name} | Vrinda AI Labs`;
+    const description = industry.shortDescription;
 
     return {
-      title:
-        "Industry | Vrinda AI Labs",
+      title,
+      description,
+      alternates: {
+        canonical: `/industries/${industry.id}`,
+      },
+      openGraph: {
+        type: "website",
+        title,
+        description,
+      },
+      twitter: {
+        card: "summary_large_image",
+        title,
+        description,
+      },
+    };
+  } catch (error) {
+    console.error(
+      "Failed to generate industry metadata:",
+      error
+    );
 
+    return {
+      title: "Industry Not Found | Vrinda AI Labs",
       description:
-        "Explore industries served by Vrinda AI Labs.",
+        "The requested industry could not be found.",
+      robots: {
+        index: false,
+        follow: false,
+      },
     };
   }
 }
@@ -48,135 +108,159 @@ export async function generateMetadata({
 export default async function IndustryDetailPage({
   params,
 }: IndustryDetailPageProps) {
-
   const { id } = await params;
 
-  let industry;
+  const industryId = Number(id);
+
+  if (!Number.isInteger(industryId) || industryId <= 0) {
+    notFound();
+  }
+
+  let industry: Industry | null = null;
 
   try {
-
     const response =
-      await industryService.getById(
-        Number(id)
-      );
+      await industryService.getById(industryId);
 
-    industry =
-      response.data;
-
-  } catch {
-
-    return (
-
-      <main className="bg-white">
-
-        <section className="mx-auto max-w-7xl px-6 py-24">
-
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-12 text-center">
-
-            <h1 className="text-3xl font-bold text-slate-900">
-              Industry Not Found
-            </h1>
-
-            <p className="mt-4 text-gray-600">
-              The industry you are looking for
-              does not exist.
-            </p>
-
-            <Link
-              href="/industries"
-              className="mt-8 inline-flex rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
-            >
-              Back to Industries
-            </Link>
-
-          </div>
-
-        </section>
-
-      </main>
+    if (response.data?.active) {
+      industry = response.data;
+    }
+  } catch (error) {
+    console.error(
+      "Failed to load industry:",
+      error
     );
   }
 
+  if (!industry) {
+    notFound();
+  }
+
+  const imageUrl = industry.imageUrl
+    ? getImageUrl(industry.imageUrl)
+    : "";
+
   return (
+    <main className="min-h-screen bg-white">
+      {/* =========================
+          HERO
+      ========================== */}
 
-    <main className="bg-white">
+      <section
+        className="border-b bg-gradient-to-b from-blue-50 via-white to-white"
+        aria-labelledby="industry-detail-title"
+      >
+        <Container>
+          <div className="grid items-center gap-12 py-16 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
+            {/* Information */}
 
-      {/* Hero */}
-
-      <section className="bg-slate-50">
-
-        <div className="mx-auto max-w-7xl px-6 py-20">
-
-          <div className="grid items-center gap-12 lg:grid-cols-2">
-
-            <div>
-
-              <p className="text-sm font-semibold uppercase tracking-wide text-blue-600">
+            <div className="max-w-2xl">
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">
                 Industry
               </p>
 
-              <h1 className="mt-4 text-4xl font-bold tracking-tight text-slate-900 md:text-5xl">
+              <h1
+                id="industry-detail-title"
+                className="mt-4 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl"
+              >
                 {industry.name}
               </h1>
 
-              <p className="mt-6 text-xl leading-8 text-gray-600">
+              <p className="mt-6 text-lg leading-8 text-gray-600 sm:text-xl">
                 {industry.shortDescription}
               </p>
 
+              <div className="mt-8 flex flex-wrap gap-4">
+                <Link
+                  href="/contact"
+                  className="inline-flex rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                >
+                  Talk to Us
+                </Link>
+
+                <Link
+                  href="/industries"
+                  className="inline-flex rounded-lg border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-700 transition hover:border-blue-600 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                >
+                  All Industries
+                </Link>
+              </div>
             </div>
 
-            {industry.imageUrl && (
+            {/* Image */}
 
-              <div className="overflow-hidden rounded-2xl shadow-lg">
-
-                <img
-                  src={industry.imageUrl}
-                  alt={industry.name}
-                  className="h-full max-h-[450px] w-full object-cover"
-                />
-
-              </div>
-
-            )}
-
+            <div className="overflow-hidden rounded-3xl bg-slate-100 shadow-xl">
+              {imageUrl ? (
+                <div className="relative h-[320px] sm:h-[400px] lg:h-[450px]">
+                  <Image
+                    src={imageUrl}
+                    alt={`${industry.name} solutions`}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-cover"
+                  />
+                </div>
+              ) : (
+                <div
+                  className="flex h-[320px] items-center justify-center bg-gradient-to-br from-blue-50 to-slate-100 sm:h-[400px] lg:h-[450px]"
+                  aria-hidden="true"
+                >
+                  <span className="px-8 text-center text-2xl font-bold text-blue-600">
+                    {industry.name}
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
-
-        </div>
-
+        </Container>
       </section>
 
-      {/* Description */}
+      {/* =========================
+          DESCRIPTION
+      ========================== */}
 
-      <section className="mx-auto max-w-4xl px-6 py-20">
+      <section
+        className="py-16 sm:py-20 lg:py-24"
+        aria-labelledby="industry-description-title"
+      >
+        <Container>
+          <div className="mx-auto max-w-4xl">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">
+              Industry Overview
+            </p>
 
-        <h2 className="text-3xl font-bold text-slate-900">
-          About {industry.name}
-        </h2>
+            <h2
+              id="industry-description-title"
+              className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl"
+            >
+              About {industry.name}
+            </h2>
 
-        <div className="mt-8 whitespace-pre-line text-lg leading-8 text-gray-600">
-          {industry.description}
-        </div>
+            <div className="mt-8 whitespace-pre-line text-base leading-8 text-gray-600 sm:text-lg">
+              {industry.description}
+            </div>
 
-        <div className="mt-12 flex flex-wrap gap-4">
+            {/* CTA */}
 
-          <Link
-            href="/contact"
-            className="inline-flex rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
-          >
-            Talk to Us
-          </Link>
+            <div className="mt-12 flex flex-wrap gap-4">
+              <Link
+                href="/contact"
+                className="inline-flex rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+              >
+                Talk to Us
+              </Link>
 
-          <Link
-            href="/industries"
-            className="inline-flex rounded-lg border border-slate-300 px-6 py-3 font-semibold text-slate-700 transition hover:bg-slate-50"
-          >
-            All Industries
-          </Link>
-
-        </div>
-
+              <Link
+                href="/industries"
+                className="inline-flex rounded-lg border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-700 transition hover:border-blue-600 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+              >
+                Explore All Industries
+              </Link>
+            </div>
+          </div>
+        </Container>
       </section>
-
     </main>
   );
 }

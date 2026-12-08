@@ -9,17 +9,22 @@ export default function SectionTitle({
   subtitle,
   align = "center",
 }: SectionTitleProps) {
+  const alignment =
+    align === "center"
+      ? "text-center"
+      : "text-left";
+
   return (
-    <div className={align === "center" ? "text-center" : "text-left"}>
+    <div className={alignment}>
       <h2 className="text-4xl font-bold tracking-tight text-gray-900">
         {title}
       </h2>
 
-      {subtitle && (
-        <p className="mt-4 text-lg text-gray-600">
+      {subtitle ? (
+        <p className="mt-4 text-lg leading-7 text-gray-600">
           {subtitle}
         </p>
-      )}
+      ) : null}
     </div>
   );
 }

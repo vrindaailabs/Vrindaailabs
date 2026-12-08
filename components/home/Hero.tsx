@@ -1,4 +1,3 @@
-import Link from "next/link";
 import Image from "next/image";
 
 import Button from "@/components/ui/Button";
@@ -40,10 +39,6 @@ export default function Hero({
     settings?.heroButtonUrl?.trim() ||
     "/services";
 
-  /*
-   * Keep the second CTA static for now.
-   * We can make this configurable later.
-   */
   const secondaryButtonText =
     CONTENT.hero.secondaryButton;
 
@@ -51,56 +46,53 @@ export default function Hero({
     "/contact";
 
   /*
-   * Split title into two lines.
+   * Keep the title visually controlled.
    *
-   * Example:
+   * If the CMS title contains ". ", use that
+   * as the preferred split point.
    *
-   * "Work Smarter. Grow Faster."
-   *
-   * becomes:
-   *
-   * Work Smarter.
-   * Grow Faster.
+   * Otherwise, display the title as one line.
    */
 
-  const titleParts =
-    heroTitle.split(" ");
+  const titleSeparatorIndex =
+    heroTitle.indexOf(". ");
 
-  const midpoint =
-    Math.ceil(titleParts.length / 2);
+  const hasTitleSeparator =
+    titleSeparatorIndex !== -1;
 
-  const titleLine1 =
-    titleParts
-      .slice(0, midpoint)
-      .join(" ");
+  const titleLine1 = hasTitleSeparator
+    ? heroTitle.slice(
+        0,
+        titleSeparatorIndex + 1
+      )
+    : heroTitle;
 
-  const titleLine2 =
-    titleParts
-      .slice(midpoint)
-      .join(" ");
+  const titleLine2 = hasTitleSeparator
+    ? heroTitle.slice(
+        titleSeparatorIndex + 2
+      )
+    : "";
 
   return (
-    <section className="overflow-hidden bg-white py-24">
+    <section className="overflow-hidden bg-white py-16 sm:py-20 lg:py-24">
       <Container>
-
-        <div className="grid items-center gap-16 lg:grid-cols-2">
+        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
 
           {/* =========================
               LEFT CONTENT
           ========================== */}
 
-          <div>
+          <div className="max-w-2xl">
 
             {/* Badge */}
 
-            <p className="mb-6 inline-block rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold uppercase tracking-wider text-blue-600">
+            <p className="mb-6 inline-flex rounded-full bg-blue-50 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-blue-600 sm:text-sm">
               {CONTENT.hero.badge}
             </p>
 
             {/* Hero Title */}
 
-            <h1 className="text-5xl font-extrabold leading-tight text-slate-900 lg:text-7xl">
-
+            <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl lg:text-6xl xl:text-7xl">
               {titleLine1}
 
               {titleLine2 && (
@@ -112,69 +104,76 @@ export default function Hero({
                   </span>
                 </>
               )}
-
             </h1>
 
             {/* Hero Subtitle */}
 
-            <p className="mt-8 max-w-xl text-lg leading-8 text-gray-600">
+            <p className="mt-7 max-w-xl text-base leading-7 text-gray-600 sm:mt-8 sm:text-lg sm:leading-8">
               {heroSubtitle}
             </p>
 
             {/* Buttons */}
 
-            <div className="mt-10 flex flex-wrap gap-4">
+            <div className="mt-8 flex flex-wrap gap-4 sm:mt-10">
 
-              {/* Primary */}
+              {/* Primary CTA */}
 
-              <Link href={primaryButtonUrl}>
-                <Button
-                  variant="primary"
-                  size="lg"
-                >
-                  {primaryButtonText}
-                </Button>
-              </Link>
+              <Button
+                href={primaryButtonUrl}
+                variant="primary"
+                size="lg"
+              >
+                {primaryButtonText}
+              </Button>
 
-              {/* Secondary */}
+              {/* Secondary CTA */}
 
-              <Link href={secondaryButtonUrl}>
-                <Button
-                  variant="outline"
-                  size="lg"
-                >
-                  {secondaryButtonText}
-                </Button>
-              </Link>
+              <Button
+                href={secondaryButtonUrl}
+                variant="outline"
+                size="lg"
+              >
+                {secondaryButtonText}
+              </Button>
 
             </div>
 
-            {/* Statistics */}
+            {/* Capability Highlights */}
 
-            <div className="mt-12 flex flex-wrap gap-8 text-sm text-gray-600">
+            <div className="mt-10 border-t border-gray-100 pt-7 sm:mt-12 sm:pt-8">
 
-              <div>
-                <h3 className="text-3xl font-bold text-slate-900">
-                  50+
-                </h3>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-400">
+                What we build
+              </p>
 
-                Projects
-              </div>
+              <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-slate-700">
 
-              <div>
-                <h3 className="text-3xl font-bold text-slate-900">
-                  100%
-                </h3>
+                <span>
+                  AI &amp; Machine Learning
+                </span>
 
-                Client Focus
-              </div>
+                <span
+                  aria-hidden="true"
+                  className="text-gray-300"
+                >
+                  •
+                </span>
 
-              <div>
-                <h3 className="text-3xl font-bold text-slate-900">
-                  AI
-                </h3>
+                <span>
+                  Intelligent Automation
+                </span>
 
-                Driven
+                <span
+                  aria-hidden="true"
+                  className="text-gray-300"
+                >
+                  •
+                </span>
+
+                <span>
+                  Enterprise Software
+                </span>
+
               </div>
 
             </div>
@@ -182,28 +181,43 @@ export default function Hero({
           </div>
 
           {/* =========================
-              RIGHT IMAGE
+              RIGHT VISUAL
           ========================== */}
 
           <div className="relative">
 
-            <div className="rounded-3xl bg-linear-to-br from-blue-50 via-cyan-50 to-white p-10 shadow-xl">
+            <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-blue-50 via-cyan-50 to-white p-6 shadow-xl sm:p-8 lg:p-10">
 
-              <Image
-                src="/images/hero-ai.png"
-                alt="AI Solutions"
-                width={700}
-                height={600}
-                className="mx-auto h-auto w-full"
-                priority
+              {/* Decorative background */}
+
+              <div
+                aria-hidden="true"
+                className="absolute -right-20 -top-20 h-48 w-48 rounded-full bg-blue-100/50 blur-3xl"
               />
+
+              <div
+                aria-hidden="true"
+                className="absolute -bottom-20 -left-20 h-48 w-48 rounded-full bg-cyan-100/50 blur-3xl"
+              />
+
+              <div className="relative">
+
+                <Image
+                  src="/images/hero-ai.png"
+                  alt="Artificial intelligence and digital technology solutions"
+                  width={700}
+                  height={600}
+                  className="mx-auto h-auto w-full object-contain"
+                  priority
+                />
+
+              </div>
 
             </div>
 
           </div>
 
         </div>
-
       </Container>
     </section>
   );

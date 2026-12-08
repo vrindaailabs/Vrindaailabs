@@ -4,10 +4,11 @@ import Container from "@/components/ui/Container";
 import Logo from "@/components/ui/Logo";
 
 import { navigation } from "@/constants/navigation";
-import { services } from "@/constants/services";
-import { products } from "@/constants/products";
 
 import NewsletterSignup from "@/components/newsletter/NewsletterSignup";
+
+import { serviceService } from "@/services/service.service";
+import { productService } from "@/services/product.service";
 
 import type { SiteSettings } from "@/types/site-settings";
 
@@ -15,7 +16,7 @@ interface FooterProps {
   settings: SiteSettings | null;
 }
 
-export default function Footer({
+export default async function Footer({
   settings,
 }: FooterProps) {
 
@@ -43,12 +44,12 @@ export default function Footer({
 
   const socialLinks = [
     {
-      label: "Facebook",
-      href: settings?.facebook,
-    },
-    {
       label: "LinkedIn",
       href: settings?.linkedin,
+    },
+    {
+      label: "Facebook",
+      href: settings?.facebook,
     },
     {
       label: "Instagram",
@@ -72,14 +73,73 @@ export default function Footer({
       Boolean(item.href?.trim())
   );
 
+
+  /*
+   * ==========================================================
+   * LOAD ACTIVE CMS SERVICES AND PRODUCTS
+   * ==========================================================
+   */
+
+  let activeServices: {
+    id: number;
+    title: string;
+  }[] = [];
+
+  let activeProducts: {
+    id: number;
+    name: string;
+  }[] = [];
+
+  try {
+
+    const [
+      servicesResponse,
+      productsResponse,
+    ] = await Promise.all([
+      serviceService.getAll(),
+      productService.getAll(),
+    ]);
+
+    activeServices =
+      servicesResponse.data
+        .filter(
+          (service) => service.active
+        )
+        .map((service) => ({
+          id: service.id,
+          title: service.title,
+        }));
+
+    activeProducts =
+      productsResponse.data
+        .filter(
+          (product) => product.active
+        )
+        .map((product) => ({
+          id: product.id,
+          name: product.name,
+        }));
+
+  } catch (error) {
+
+    console.error(
+      "Failed to load footer CMS content:",
+      error
+    );
+
+  }
+
+
   return (
     <footer className="bg-slate-950 text-gray-300">
 
       <Container>
 
-        <div className="grid gap-12 border-b border-slate-800 py-16 md:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-12 border-b border-slate-800 py-14 sm:py-16 lg:grid-cols-5">
 
-          {/* Company */}
+          {/* ==================================================
+              COMPANY
+          =================================================== */}
 
           <div className="lg:col-span-2">
 
@@ -88,21 +148,26 @@ export default function Footer({
               settings={settings}
             />
 
-            <p className="mt-5 max-w-sm leading-7 text-gray-400">
+            <p className="mt-5 max-w-md text-sm leading-7 text-gray-400 sm:text-base">
               {description}
             </p>
 
-            {/* Contact */}
 
-            {(email ||
-              phone ||
-              address) && (
+            {/* Contact Information */}
 
-              <div className="mt-6 space-y-2 text-sm text-gray-400">
+            {(email || phone || address) && (
+
+              <div className="mt-7 space-y-3 text-sm text-gray-400">
 
                 {email && (
-                  <p>
-                    Email:{" "}
+
+                  <div>
+
+                    <span className="text-gray-500">
+                      Email
+                    </span>
+
+                    <br />
 
                     <a
                       href={`mailto:${email}`}
@@ -110,12 +175,21 @@ export default function Footer({
                     >
                       {email}
                     </a>
-                  </p>
+
+                  </div>
+
                 )}
 
+
                 {phone && (
-                  <p>
-                    Phone:{" "}
+
+                  <div>
+
+                    <span className="text-gray-500">
+                      Phone
+                    </span>
+
+                    <br />
 
                     <a
                       href={`tel:${phone}`}
@@ -123,54 +197,88 @@ export default function Footer({
                     >
                       {phone}
                     </a>
-                  </p>
+
+                  </div>
+
                 )}
 
+
                 {address && (
-                  <p>
-                    Address: {address}
-                  </p>
+
+                  <div>
+
+                    <span className="text-gray-500">
+                      Address
+                    </span>
+
+                    <br />
+
+                    <span>
+                      {address}
+                    </span>
+
+                  </div>
+
                 )}
 
               </div>
 
             )}
 
-            {/* Social Media */}
+
+            {/* Social Links */}
 
             {socialLinks.length > 0 && (
 
-              <div className="mt-6 flex flex-wrap gap-4">
+              <div className="mt-7">
 
-                {socialLinks.map(
-                  (social) => (
+                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-gray-500">
+                  Follow Us
+                </p>
 
-                    <a
-                      key={social.label}
-                      href={social.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm font-medium text-gray-400 transition hover:text-blue-400"
-                    >
-                      {social.label}
-                    </a>
+                <div className="flex flex-wrap gap-x-5 gap-y-2">
 
-                  )
-                )}
+                  {socialLinks.map(
+                    (social) => (
+
+                      <a
+                        key={social.label}
+                        href={social.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm font-medium text-gray-400 transition hover:text-blue-400"
+                      >
+                        {social.label}
+                      </a>
+
+                    )
+                  )}
+
+                </div>
 
               </div>
 
             )}
 
-            <NewsletterSignup />
+
+            {/* Newsletter */}
+
+            <div className="mt-8 max-w-md">
+
+              <NewsletterSignup />
+
+            </div>
 
           </div>
 
-          {/* Company Links */}
+
+          {/* ==================================================
+              COMPANY
+          =================================================== */}
 
           <div>
 
-            <h3 className="text-lg font-semibold text-white">
+            <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-white">
               Company
             </h3>
 
@@ -183,7 +291,7 @@ export default function Footer({
 
                     <Link
                       href={item.href}
-                      className="transition hover:text-blue-400"
+                      className="text-sm text-gray-400 transition hover:text-blue-400"
                     >
                       {item.label}
                     </Link>
@@ -197,74 +305,121 @@ export default function Footer({
 
           </div>
 
-          {/* Services */}
+
+          {/* ==================================================
+              SERVICES
+          =================================================== */}
 
           <div>
 
-            <h3 className="text-lg font-semibold text-white">
+            <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-white">
               Services
             </h3>
 
             <ul className="mt-5 space-y-3">
 
-              {services.map(
-                (service) => (
+              {activeServices.length === 0 ? (
 
-                  <li key={service.title}>
-                    {service.title}
-                  </li>
+                <li className="text-sm text-gray-500">
+                  No services available.
+                </li>
 
+              ) : (
+
+                activeServices.map(
+                  (service) => (
+
+                    <li key={service.id}>
+
+                      <Link
+                        href="/services"
+                        className="text-sm text-gray-400 transition hover:text-blue-400"
+                      >
+                        {service.title}
+                      </Link>
+
+                    </li>
+
+                  )
                 )
+
               )}
 
             </ul>
 
           </div>
 
-          {/* Products / Legal */}
+
+          {/* ==================================================
+              PRODUCTS + LEGAL
+          =================================================== */}
 
           <div>
 
-            <h3 className="text-lg font-semibold text-white">
+            <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-white">
               Products
             </h3>
 
             <ul className="mt-5 space-y-3">
 
-              {products.map(
-                (product) => (
+              {activeProducts.length === 0 ? (
 
-                  <li key={product.title}>
-                    {product.title}
-                  </li>
+                <li className="text-sm text-gray-500">
+                  No products available.
+                </li>
 
+              ) : (
+
+                activeProducts.map(
+                  (product) => (
+
+                    <li key={product.id}>
+
+                      <Link
+                        href="/products"
+                        className="text-sm text-gray-400 transition hover:text-blue-400"
+                      >
+                        {product.name}
+                      </Link>
+
+                    </li>
+
+                  )
                 )
+
               )}
 
             </ul>
 
-            <h3 className="mt-8 text-lg font-semibold text-white">
+
+            {/* Legal */}
+
+            <h3 className="mt-9 text-sm font-semibold uppercase tracking-[0.16em] text-white">
               Legal
             </h3>
 
             <ul className="mt-5 space-y-3">
 
               <li>
+
                 <Link
                   href="/privacy-policy"
-                  className="transition hover:text-blue-400"
+                  className="text-sm text-gray-400 transition hover:text-blue-400"
                 >
                   Privacy Policy
                 </Link>
+
               </li>
 
               <li>
+
                 <Link
                   href="/terms"
-                  className="transition hover:text-blue-400"
+                  className="text-sm text-gray-400 transition hover:text-blue-400"
                 >
                   Terms &amp; Conditions
                 </Link>
+
               </li>
 
             </ul>
@@ -273,16 +428,19 @@ export default function Footer({
 
         </div>
 
-        {/* Bottom */}
 
-        <div className="flex flex-col items-center justify-between gap-4 py-8 text-sm text-gray-500 md:flex-row">
+        {/* ====================================================
+            BOTTOM BAR
+        ===================================================== */}
+
+        <div className="flex flex-col items-center justify-between gap-3 py-7 text-center text-xs text-gray-500 sm:text-sm md:flex-row md:text-left">
 
           <p>
             {copyright}
           </p>
 
           <p>
-            Built with ❤️ in India
+            Built with care &amp; ❤️ in India
           </p>
 
         </div>

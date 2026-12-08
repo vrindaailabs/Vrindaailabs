@@ -3,65 +3,75 @@ import Card from "@/components/ui/Card";
 
 const reasons = [
   {
-    icon: "⚡",
+    icon: "🎯",
     title: "Business First",
     description:
-      "We focus on solving real business challenges, not just building software.",
+      "We begin with the business objective and focus on solving real operational challenges rather than building technology for its own sake.",
   },
   {
     icon: "🤖",
-    title: "AI-Driven Innovation",
+    title: "Practical AI",
     description:
-      "Every solution is designed to leverage AI and automation where it creates measurable value.",
+      "We apply artificial intelligence and automation where they can create useful capabilities, improve workflows, and simplify complex tasks.",
   },
   {
-    icon: "🛡️",
-    title: "Reliable Engineering",
+    icon: "⚙️",
+    title: "Thoughtful Engineering",
     description:
-      "We build secure, scalable and maintainable applications using modern engineering practices.",
+      "We focus on clean architecture, maintainable software, reliable systems, and engineering practices suited to each solution.",
   },
   {
-    icon: "📈",
-    title: "Growth Partnership",
+    icon: "🤝",
+    title: "Long-Term Thinking",
     description:
-      "We work as a long-term technology partner, helping businesses evolve and grow over time.",
+      "We design solutions with change in mind, helping businesses build technology capabilities that can evolve as their requirements grow.",
   },
 ];
 
 export default function WhyChooseUs() {
   return (
-    <section className="bg-slate-50 py-24">
+    <section className="bg-slate-50 py-20 sm:py-24">
       <Container>
         <div className="mx-auto max-w-3xl text-center">
-          <span className="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold uppercase tracking-wider text-blue-700">
+          <span className="inline-flex rounded-full bg-blue-50 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-blue-700 sm:text-sm">
             Why Choose Us
           </span>
 
-          <h2 className="mt-6 text-4xl font-bold text-slate-900">
-            More Than a Software Company
+          <h2 className="mt-6 text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
+            Technology With a Business Purpose
           </h2>
 
-          <p className="mt-6 leading-8 text-gray-600">
-            We combine technology expertise with a deep understanding of
-            business processes to deliver solutions that create lasting impact.
+          <p className="mt-6 text-base leading-7 text-gray-600 sm:text-lg sm:leading-8">
+            We combine AI, automation, software engineering, and an
+            understanding of business processes to build practical digital
+            solutions.
           </p>
         </div>
 
-        <div className="mt-16 grid gap-8 md:grid-cols-2">
+        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:mt-16">
           {reasons.map((reason) => (
             <Card
               key={reason.title}
-              className="group transition-all duration-300 hover:-translate-y-2 hover:shadow-xl"
+              className="group h-full border border-slate-200 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
             >
-              <div className="mb-5 text-5xl">{reason.icon}</div>
+              <div className="flex items-start gap-5">
+                <div
+                  aria-hidden="true"
+                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-3xl transition-colors duration-300 group-hover:bg-blue-100"
+                >
+                  {reason.icon}
+                </div>
 
-              <h3 className="mb-4 text-2xl font-bold text-slate-900">
-                {reason.title}
-              </h3>
+                <div>
+                  <h3 className="text-xl font-bold text-slate-900 sm:text-2xl">
+                    {reason.title}
+                  </h3>
 
-              <p className="leading-7 text-gray-600">
-                {reason.description}
-              </p>
+                  <p className="mt-3 text-sm leading-7 text-gray-600 sm:text-base">
+                    {reason.description}
+                  </p>
+                </div>
+              </div>
             </Card>
           ))}
         </div>

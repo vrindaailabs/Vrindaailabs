@@ -1,9 +1,27 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Services | Vrinda AI Labs",
+  title: "AI Automation Services",
   description:
-    "Explore AI, automation and software development services from Vrinda AI Labs.",
+    "Discover AI automation services from Vrinda AI Labs, designed to streamline workflows, improve efficiency, and build intelligent business solutions.",
+  alternates: {
+    canonical: "/services/ai-automation",
+  },
+  openGraph: {
+    type: "website",
+    title: "AI Automation Services | Vrinda AI Labs",
+    description:
+      "Discover AI automation services from Vrinda AI Labs, designed to streamline workflows, improve efficiency, and build intelligent business solutions.",
+    url: "/services/ai-automation",
+    siteName: "Vrinda AI Labs",
+    locale: "en_IN",
+  },
+  twitter: {
+    card: "summary",
+    title: "AI Automation Services | Vrinda AI Labs",
+    description:
+      "Discover AI automation services from Vrinda AI Labs, designed to streamline workflows, improve efficiency, and build intelligent business solutions.",
+  },
 };
 
 export default function ServicesLayout({

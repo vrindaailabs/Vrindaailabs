@@ -6,64 +6,70 @@ const contactDetails = [
     icon: "📧",
     title: "Email",
     value: "contact@vrindaailabs.com",
-    description: "For general inquiries and business discussions.",
+    description:
+      "For general inquiries, project discussions, and business requirements.",
   },
   {
     icon: "📞",
     title: "Phone",
-    value: "+91 98765 43210",
-    description: "Monday to Friday, 9:00 AM – 6:00 PM IST.",
+    value: "+91 8150809644",
+    description:
+      "Available during our regular business hours for direct discussions.",
   },
   {
     icon: "📍",
     title: "Office",
     value: "Bengaluru, Karnataka, India",
-    description: "Serving clients across India and globally.",
+    description:
+      "Our base in Bengaluru, with digital collaboration for other locations.",
   },
   {
     icon: "💬",
-    title: "Response Time",
-    value: "Within 24 Hours",
-    description: "We aim to respond to all inquiries promptly.",
+    title: "Project Discussion",
+    value: "Let's Talk",
+    description:
+      "Share your requirements and start a conversation about your business needs.",
   },
 ];
 
 export default function ContactInformation() {
   return (
-    <section className="bg-slate-50 py-24">
+    <section className="bg-white py-20 sm:py-24">
       <Container>
         <div className="mx-auto max-w-3xl text-center">
-          <span className="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold uppercase tracking-wider text-blue-700">
+          <span className="inline-flex rounded-full bg-blue-50 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-blue-700 sm:text-sm">
             Contact Information
           </span>
 
-          <h2 className="mt-6 text-4xl font-bold text-slate-900">
-            We&apos;re Here to Help
+          <h2 className="mt-6 text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
+            Let&apos;s Start a Conversation
           </h2>
 
-          <p className="mt-6 leading-8 text-gray-600">
-            Reach out through your preferred channel. Our team is ready to
-            answer your questions and discuss your business needs.
+          <p className="mt-6 text-base leading-7 text-gray-600 sm:text-lg sm:leading-8">
+            Choose the channel that works best for you or share your
+            requirements through our contact form.
           </p>
         </div>
 
-        <div className="mt-16 grid gap-8 md:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-12 grid gap-6 md:grid-cols-2 xl:mt-16 xl:grid-cols-4">
           {contactDetails.map((item) => (
             <Card
               key={item.title}
-              className="text-center transition-all duration-300 hover:-translate-y-2 hover:shadow-xl"
+              className="group flex h-full min-h-[250px] flex-col border border-slate-200 bg-white text-center transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl"
             >
-              <div className="mb-6 text-5xl">{item.icon}</div>
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-3xl transition-all duration-300 group-hover:bg-blue-100 group-hover:scale-105 sm:text-4xl">
+                {item.icon}
+              </div>
 
-              <h3 className="text-2xl font-bold text-slate-900">
+              <h3 className="mt-6 text-xl font-bold text-slate-900 sm:text-2xl">
                 {item.title}
               </h3>
 
-              <p className="mt-4 text-lg font-semibold text-blue-600">
+              <p className="mt-4 min-h-[48px] text-base font-semibold leading-6 text-blue-600">
                 {item.value}
               </p>
 
-              <p className="mt-3 leading-7 text-gray-600">
+              <p className="mt-3 flex-1 text-sm leading-6 text-gray-600">
                 {item.description}
               </p>
             </Card>

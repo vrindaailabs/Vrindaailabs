@@ -1,3 +1,6 @@
+
+import type { UserRole } from "@/types/user";
+
 /**
  * Login Request
  */
@@ -7,13 +10,13 @@ export interface LoginRequest {
 }
 
 /**
- * Register Request
+ * Public registration request.
+ * Role is assigned by the backend.
  */
 export interface RegisterRequest {
   fullName: string;
   email: string;
   password: string;
-  role: "USER" | "ADMIN" | "HR";
 }
 
 /**
@@ -49,4 +52,20 @@ export interface ApiResponse<T> {
   status: number;
   message: string;
   data: T;
+}
+
+/**
+ * Role-based dashboard route.
+ */
+export function getDashboardPath(role: UserRole): string {
+  switch (role) {
+    case "ADMIN":
+      return "/admin";
+    case "HR":
+      return "/hr";
+    case "USER":
+      return "/user";
+    default:
+      return "/login";
+  }
 }

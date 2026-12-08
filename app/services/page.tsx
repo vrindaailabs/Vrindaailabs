@@ -1,235 +1,130 @@
-// import type { Metadata } from "next";
-
-// export const metadata: Metadata = {
-//   title: "Services",
-// };
-
-// export default function ServicesPage() {
-//   return (
-//     <main className="mx-auto max-w-7xl px-6 py-20">
-//       <h1 className="text-5xl font-bold">
-//         Our Services
-//       </h1>
-
-//       <p className="mt-6 text-lg text-gray-600">
-//         Explore our AI, Automation and Software Development services.
-//       </p>
-//     </main>
-//   );
-// }
-
-
-
-"use client";
-
-import { useEffect, useState } from "react";
-// import type { Metadata } from "next";
+import type { Metadata } from "next";
+import Link from "next/link";
 
 import { serviceService } from "@/services/service.service";
 
-import type {
-  Service,
-} from "@/types/service";
+import type { Service } from "@/types/service";
 
 import ServiceGrid from "@/components/services/ServiceGrid";
+import Process from "@/components/services/Process";
 
-/*
- * NOTE:
- * Metadata cannot be exported from a Client Component.
- *
- * If you need metadata, move it to a server wrapper later.
- */
+export const metadata: Metadata = {
+  title: "AI & Software Development Services",
+  description:
+    "Explore AI solutions, intelligent automation, machine learning, software development, and digital transformation services from Vrinda AI Labs.",
+};
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  let services: Service[] = [];
 
-  const [services, setServices] =
-    useState<Service[]>([]);
+  try {
+    const response = await serviceService.getAll();
 
-  const [loading, setLoading] =
-    useState(true);
-
-  const [error, setError] =
-    useState("");
-
-  useEffect(() => {
-
-    let cancelled = false;
-
-    async function loadServices() {
-
-      try {
-
-        setLoading(true);
-        setError("");
-
-        const response =
-          await serviceService.getAll();
-
-        if (cancelled) {
-          return;
-        }
-
-        /*
-         * Public website should only
-         * display active services.
-         */
-        const activeServices =
-          response.data.filter(
-            (service) =>
-              service.active === true
-          );
-
-        setServices(activeServices);
-
-      } catch (err) {
-
-        console.error(
-          "Failed to load services:",
-          err
-        );
-
-        if (!cancelled) {
-
-          setError(
-            "Unable to load services. Please try again later."
-          );
-
-        }
-
-      } finally {
-
-        if (!cancelled) {
-          setLoading(false);
-        }
-
-      }
-    }
-
-    void loadServices();
-
-    return () => {
-      cancelled = true;
-    };
-
-  }, []);
-
-  /*
-   * Loading
-   */
-  if (loading) {
-
-    return (
-      <main className="mx-auto max-w-7xl px-6 py-20">
-
-        <div className="flex min-h-[300px] items-center justify-center">
-
-          <div className="text-center">
-
-            <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600" />
-
-            <p className="mt-4 text-gray-500">
-              Loading services...
-            </p>
-
-          </div>
-
-        </div>
-
-      </main>
+    services = response.data.filter(
+      (service) => service.active
     );
+  } catch (error) {
+    console.error("Failed to load services:", error);
   }
 
-  /*
-   * Error
-   */
-  if (error) {
-
-    return (
-      <main className="mx-auto max-w-7xl px-6 py-20">
-
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-10 text-center">
-
-          <h1 className="text-2xl font-bold text-red-700">
-            Unable to Load Services
-          </h1>
-
-          <p className="mt-3 text-red-600">
-            {error}
-          </p>
-
-        </div>
-
-      </main>
-    );
-  }
-
-  /*
-   * Main page
-   */
   return (
     <main className="bg-white">
+      {/* =========================
+          HERO
+      ========================== */}
 
-      {/* Hero */}
-
-      <section className="border-b bg-gradient-to-b from-blue-50 via-white to-white">
-
-        <div className="mx-auto max-w-7xl px-6 py-20 text-center">
-
-          <p className="text-sm font-semibold uppercase tracking-widest text-blue-600">
+      <section
+        className="border-b bg-gradient-to-b from-blue-50 via-white to-white"
+        aria-labelledby="services-page-title"
+      >
+        <div className="mx-auto max-w-7xl px-6 py-20 text-center sm:py-24">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">
             What We Do
           </p>
 
-          <h1 className="mt-4 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+          <h1
+            id="services-page-title"
+            className="mt-4 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl"
+          >
             Our Services
           </h1>
 
-          <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-gray-600">
-            Explore our AI, automation and software
-            development services designed to help
-            businesses work smarter and grow faster.
+          <p className="mx-auto mt-6 max-w-3xl text-base leading-7 text-gray-600 sm:text-lg sm:leading-8">
+            Explore our AI, automation, machine learning,
+            and software development capabilities designed
+            around practical business needs.
+          </p>
+        </div>
+      </section>
+
+      {/* =========================
+          SERVICES
+      ========================== */}
+
+      <section
+        className="mx-auto max-w-7xl px-6 py-20 sm:py-24"
+        aria-labelledby="services-list-title"
+      >
+        <h2 id="services-list-title" className="sr-only">
+          AI and Software Development Services
+        </h2>
+
+        {services.length > 0 ? (
+          <ServiceGrid services={services} />
+        ) : (
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-10 text-center">
+            <h2 className="text-xl font-semibold text-slate-900">
+              No services available
+            </h2>
+
+            <p className="mt-3 text-gray-600">
+              Please check back soon for our latest
+              services and capabilities.
+            </p>
+          </div>
+        )}
+      </section>
+
+      {/* =========================
+          DEVELOPMENT PROCESS
+      ========================== */}
+
+      <Process />
+
+      {/* =========================
+          CTA
+      ========================== */}
+
+      <section
+        className="border-t bg-slate-50"
+        aria-labelledby="services-cta-title"
+      >
+        <div className="mx-auto max-w-7xl px-6 py-16 text-center sm:py-20">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">
+            Let&apos;s Build Together
           </p>
 
-        </div>
-
-      </section>
-
-      {/* Services */}
-
-      <section className="mx-auto max-w-7xl px-6 py-20">
-
-        <ServiceGrid
-          services={services}
-        />
-
-      </section>
-
-      {/* CTA */}
-
-      <section className="border-t bg-slate-50">
-
-        <div className="mx-auto max-w-7xl px-6 py-16 text-center">
-
-          <h2 className="text-3xl font-bold text-slate-900">
-            Ready to transform your business?
+          <h2
+            id="services-cta-title"
+            className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl"
+          >
+            Have a business challenge?
           </h2>
 
-          <p className="mx-auto mt-4 max-w-2xl text-gray-600">
-            Talk to us about your business challenges
-            and discover how AI, automation and software
-            can help.
+          <p className="mx-auto mt-4 max-w-2xl leading-7 text-gray-600">
+            Talk to us about your requirements and
+            explore how AI, automation, and modern
+            software can support your business.
           </p>
 
-          <a
+          <Link
             href="/contact"
-            className="mt-8 inline-flex rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
+            className="mt-8 inline-flex rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
           >
             Contact Us
-          </a>
-
+          </Link>
         </div>
-
       </section>
-
     </main>
   );
 }

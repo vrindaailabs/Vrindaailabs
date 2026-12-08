@@ -1,176 +1,9 @@
-// "use client";
-
-// import { useState } from "react";
-// import { useRouter } from "next/navigation";
-// import axios from "axios";
-
-// import authService from "@/services/auth.service";
-
-// export default function ForgotPasswordPage() {
-
-//   const router = useRouter();
-
-//   const [email, setEmail] =
-//     useState("");
-
-//   const [loading, setLoading] =
-//     useState(false);
-
-//   const [error, setError] =
-//     useState("");
-
-//   const [success, setSuccess] =
-//     useState("");
-
-//   async function handleSubmit(
-//     event: React.FormEvent<HTMLFormElement>
-//   ) {
-
-//     event.preventDefault();
-
-//     setError("");
-//     setSuccess("");
-//     setLoading(true);
-
-//     try {
-
-//       const message =
-//         await authService.forgotPassword({
-//           email: email.trim(),
-//         });
-
-//       setSuccess(
-//         message ||
-//         "Password reset link has been sent to your email."
-//       );
-
-//     } catch (err: unknown) {
-
-//       if (axios.isAxiosError(err)) {
-
-//         setError(
-//           err.response?.data?.message ??
-//           "Unable to process password reset request."
-//         );
-
-//       } else if (err instanceof Error) {
-
-//         setError(
-//           err.message
-//         );
-
-//       } else {
-
-//         setError(
-//           "Unexpected error occurred."
-//         );
-//       }
-
-//     } finally {
-
-//       setLoading(false);
-//     }
-//   }
-
-//   return (
-//     <div className="flex min-h-screen items-center justify-center bg-gray-100 px-4">
-
-//       <div className="w-full max-w-md rounded-xl bg-white p-8 shadow-lg">
-
-//         <h1 className="mb-2 text-center text-3xl font-bold">
-//           Forgot Password
-//         </h1>
-
-//         <p className="mb-6 text-center text-sm text-gray-500">
-//           Enter your registered email address and
-//           we will send you a password reset token.
-//         </p>
-
-//         <form
-//           onSubmit={handleSubmit}
-//           className="space-y-5"
-//         >
-
-//           <div>
-
-//             <label
-//               htmlFor="email"
-//               className="mb-1 block text-sm font-medium"
-//             >
-//               Email
-//             </label>
-
-//             <input
-//               id="email"
-//               type="email"
-//               autoComplete="email"
-//               placeholder="Enter your email"
-//               value={email}
-//               onChange={(event) =>
-//                 setEmail(
-//                   event.target.value
-//                 )
-//               }
-//               required
-//               className="w-full rounded-lg border border-gray-300 p-3 outline-none focus:border-blue-500"
-//             />
-
-//           </div>
-
-//           {error && (
-
-//             <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
-//               {error}
-//             </div>
-
-//           )}
-
-//           {success && (
-
-//             <div className="rounded-lg bg-green-50 p-3 text-sm text-green-700">
-//               {success}
-//             </div>
-
-//           )}
-
-//           <button
-//             type="submit"
-//             disabled={
-//               loading ||
-//               !email.trim()
-//             }
-//             className="w-full rounded-lg bg-blue-600 p-3 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-//           >
-
-//             {loading
-//               ? "Sending..."
-//               : "Send Reset Request"}
-
-//           </button>
-
-//           <button
-//             type="button"
-//             onClick={() =>
-//               router.push("/login")
-//             }
-//             className="w-full rounded-lg border border-gray-300 p-3 text-gray-700 hover:bg-gray-50"
-//           >
-//             Back to Login
-//           </button>
-
-//         </form>
-
-//       </div>
-
-//     </div>
-//   );
-// }
-
 "use client";
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
+
 import api from "@/lib/api/axios";
 
 export default function ForgotPasswordPage() {
@@ -186,15 +19,36 @@ export default function ForgotPasswordPage() {
   ) {
     event.preventDefault();
 
-    setLoading(true);
+    if (loading) {
+      return;
+    }
+
     setMessage("");
     setError("");
+
+    const trimmedEmail = email.trim();
+
+    if (!trimmedEmail) {
+      setError("Please enter your email address.");
+      return;
+    }
+
+    if (
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+        trimmedEmail
+      )
+    ) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    setLoading(true);
 
     try {
       const response = await api.post(
         "/auth/forgot-password",
         {
-          email: email.trim(),
+          email: trimmedEmail,
         }
       );
 
@@ -219,52 +73,78 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-100 px-4">
+    <main className="flex min-h-screen items-center justify-center bg-gray-100 px-4 py-12">
       <div className="w-full max-w-md rounded-xl bg-white p-8 shadow-lg">
-
-        <h1 className="mb-2 text-center text-3xl font-bold">
+        <h1 className="mb-2 text-center text-3xl font-bold text-slate-900">
           Forgot Password
         </h1>
 
-        <p className="mb-6 text-center text-sm text-gray-500">
-          Enter your registered email address to reset your password.
+        <p className="mb-6 text-center text-sm leading-6 text-gray-500">
+          Enter your registered email address to reset your
+          password.
         </p>
 
         <form
           onSubmit={handleSubmit}
+          noValidate
+          aria-describedby={
+            message
+              ? "forgot-password-success"
+              : error
+                ? "forgot-password-error"
+                : undefined
+          }
           className="space-y-5"
         >
-
           <div>
             <label
-              htmlFor="email"
-              className="mb-1 block text-sm font-medium"
+              htmlFor="forgot-password-email"
+              className="mb-2 block text-sm font-medium text-slate-700"
             >
               Email
             </label>
 
             <input
-              id="email"
+              id="forgot-password-email"
+              name="email"
               type="email"
               value={email}
-              onChange={(event) =>
-                setEmail(event.target.value)
-              }
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setMessage("");
+                setError("");
+              }}
               placeholder="Enter your email"
+              autoComplete="email"
+              inputMode="email"
+              spellCheck={false}
               required
               disabled={loading}
-              className="w-full rounded border border-gray-300 p-3 outline-none focus:border-blue-600"
+              aria-invalid={
+                error ? "true" : undefined
+              }
+              className="w-full rounded-xl border border-gray-300 bg-white p-3 text-slate-900 outline-none transition-colors placeholder:text-gray-400 focus:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:opacity-60"
             />
           </div>
 
           {message && (
-            <div className="rounded bg-green-50 p-3 text-sm text-green-700">
+            <div
+              id="forgot-password-success"
+              role="status"
+              aria-live="polite"
+              className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm leading-6 text-green-700"
+            >
               {message}
             </div>
           )}
 
           {error && (
-            <div className="rounded bg-red-50 p-3 text-sm text-red-600">
+            <div
+              id="forgot-password-error"
+              role="alert"
+              aria-live="assertive"
+              className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm leading-6 text-red-700"
+            >
               {error}
             </div>
           )}
@@ -272,7 +152,8 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded bg-blue-600 p-3 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            aria-disabled={loading}
+            className="w-full rounded-xl bg-blue-600 p-3 font-semibold text-white transition-colors hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading
               ? "Sending..."
@@ -282,13 +163,13 @@ export default function ForgotPasswordPage() {
           <button
             type="button"
             onClick={() => router.push("/login")}
-            className="w-full rounded border border-gray-300 p-3 text-gray-700 hover:bg-gray-50"
+            disabled={loading}
+            className="w-full rounded-xl border border-gray-300 p-3 font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Back to Login
           </button>
-
         </form>
       </div>
-    </div>
+    </main>
   );
 }

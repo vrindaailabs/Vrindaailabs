@@ -3,7 +3,7 @@ export interface Product {
   name: string;
   shortDescription: string;
   description: string;
-  imageUrl: string;
+  imageUrl: string | null;
   active: boolean;
   createdAt: string;
 }
@@ -13,6 +13,7 @@ export interface ProductRequest {
   shortDescription: string;
   description: string;
   imageUrl: string;
+  active: boolean;
 }
 
 export interface ApiResponse<T> {
@@ -21,8 +22,6 @@ export interface ApiResponse<T> {
   data: T;
 }
 
-export type ProductResponse =
-  ApiResponse<Product>;
+export type ProductResponse = ApiResponse<Product>;
 
-export type ProductListResponse =
-  ApiResponse<Product[]>;
+export type ProductListResponse = ApiResponse<Product[]>;

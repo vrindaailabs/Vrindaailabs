@@ -12,11 +12,26 @@ import { serviceService } from "@/services/service.service";
 
 import type { Service } from "@/types/service";
 
-export const metadata: Metadata = {
-  title: "Vrinda AI Labs",
-  description:
-    "Vrinda AI Labs delivers AI-powered software, automation, enterprise solutions, and digital transformation services to help businesses innovate and grow.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+
+  return {
+    title:
+      settings?.seoTitle?.trim() ||
+      settings?.companyName?.trim() ||
+      "Vrinda AI Labs",
+
+    description:
+      settings?.seoDescription?.trim() ||
+      "Vrinda AI Labs delivers AI-powered software, automation, enterprise solutions, and digital transformation services to help businesses innovate and grow.",
+
+    keywords:
+      settings?.seoKeywords
+        ?.split(",")
+        .map((keyword) => keyword.trim())
+        .filter(Boolean) || [],
+  };
+}
 
 export default async function HomePage() {
   const settings =

@@ -5,43 +5,59 @@ import Container from "@/components/ui/Container";
 
 export default function ContactHero() {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-blue-900 py-28 text-white">
+    <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-blue-900 py-20 text-white sm:py-24 lg:py-28">
       <Container>
         <div className="mx-auto max-w-4xl text-center">
-          <span className="inline-block rounded-full bg-blue-500/20 px-4 py-2 text-sm font-semibold uppercase tracking-widest text-blue-300">
+          <span className="inline-flex rounded-full bg-blue-500/20 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-blue-300 sm:text-sm">
             Contact Us
           </span>
 
-          <h1 className="mt-6 text-5xl font-extrabold leading-tight lg:text-6xl">
-            Let&apos;s Build Something
+          <h1 className="mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+            Let&apos;s Explore
             <br />
-            Extraordinary Together
+            What We Can Build Together
           </h1>
 
-          <p className="mx-auto mt-8 max-w-3xl text-lg leading-8 text-slate-300">
-            Whether You&apos;re exploring AI, automation, enterprise software, or
-            digital transformation, our team is ready to understand your goals
-            and help turn your ideas into reliable, scalable solutions.
+          <p className="mx-auto mt-7 max-w-3xl text-base leading-7 text-slate-300 sm:mt-8 sm:text-lg sm:leading-8">
+            Have a business challenge, an AI idea, or a software requirement?
+            Tell us what you are working on and let&apos;s explore how
+            artificial intelligence, automation, and modern software can
+            support your needs.
           </p>
 
-          <div className="mt-12 flex flex-wrap justify-center gap-5">
-            <Link href="/services">
-              <Button variant="primary" size="lg">
-                Explore Services
+          <div className="mt-9 flex flex-col justify-center gap-4 sm:mt-10 sm:flex-row">
+            <Link href="#contact-form">
+              <Button
+                variant="primary"
+                size="lg"
+                className="w-full sm:w-auto"
+              >
+                Start a Conversation
               </Button>
             </Link>
 
-            <Link href="/about">
-              <Button variant="outline" size="lg">
-                Learn About Us
+            <Link href="/services">
+              <Button
+                variant="outline"
+                size="lg"
+                className="w-full border-white text-white hover:bg-white hover:text-slate-900 sm:w-auto"
+              >
+                Explore Services
               </Button>
             </Link>
           </div>
         </div>
       </Container>
 
-      <div className="absolute -left-20 top-20 h-72 w-72 rounded-full bg-blue-500/20 blur-3xl" />
-      <div className="absolute -right-20 bottom-20 h-72 w-72 rounded-full bg-cyan-400/10 blur-3xl" />
+      <div
+        aria-hidden="true"
+        className="absolute -left-20 top-20 h-72 w-72 rounded-full bg-blue-500/20 blur-3xl"
+      />
+
+      <div
+        aria-hidden="true"
+        className="absolute -right-20 bottom-20 h-72 w-72 rounded-full bg-cyan-400/10 blur-3xl"
+      />
     </section>
   );
 }

@@ -1,32 +1,24 @@
-import { Metadata } from "next";
+
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import ApplyForm from "@/components/careers/ApplyForm";
-import { jobs } from "@/data/jobs";
+import { getPublishedJobBySlug } from "@/lib/public-jobs";
 
 type Props = {
-  params: Promise<{
-    slug: string;
-  }>;
+  params: Promise<{ slug: string }>;
 };
 
-export async function generateStaticParams() {
-  return jobs.map((job) => ({
-    slug: job.slug,
-  }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
 }: Props): Promise<Metadata> {
   const { slug } = await params;
-
-  const job = jobs.find((job) => job.slug === slug);
+  const job = await getPublishedJobBySlug(slug);
 
   if (!job) {
-    return {
-      title: "Job Not Found",
-    };
+    return { title: "Job Not Found | Vrinda AI Labs" };
   }
 
   return {
@@ -35,12 +27,9 @@ export async function generateMetadata({
   };
 }
 
-export default async function ApplyPage({
-  params,
-}: Props) {
+export default async function ApplyPage({ params }: Props) {
   const { slug } = await params;
-
-  const job = jobs.find((job) => job.slug === slug);
+  const job = await getPublishedJobBySlug(slug);
 
   if (!job) {
     notFound();
@@ -49,12 +38,22 @@ export default async function ApplyPage({
   return (
     <section className="mx-auto max-w-4xl px-6 py-20">
       <div className="mb-10">
-        <h1 className="text-4xl font-bold">
+        <span className="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700">
+          Career Application
+        </span>
+
+        <h1 className="mt-6 text-3xl font-bold text-slate-900 sm:text-4xl">
           Apply for {job.title}
         </h1>
 
-        <p className="mt-3 text-slate-600">
-          Complete the form below to apply for this position.
+        <div className="mt-4 flex flex-wrap gap-4 text-sm text-slate-600">
+          <span>{job.location}</span>
+          <span>{job.experience}</span>
+          <span>{job.salaryRange}</span>
+        </div>
+
+        <p className="mt-4 text-slate-600">
+          Complete the form below to apply for this position at Vrinda AI Labs.
         </p>
       </div>
 

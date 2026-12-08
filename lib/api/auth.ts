@@ -1,3 +1,4 @@
+
 import api from "./axios";
 
 import type {
@@ -8,6 +9,8 @@ import type {
   AuthenticationResponse,
   ApiResponse,
 } from "@/types/auth";
+
+import type { User } from "@/types/user";
 
 /**
  * Login User
@@ -35,6 +38,19 @@ export async function register(
       "/auth/register",
       request
     );
+
+  return response.data;
+}
+
+/**
+ * Get Current Authenticated User
+ *
+ * Backend:
+ * GET /api/users/me
+ */
+export async function getCurrentUser(): Promise<ApiResponse<User>> {
+  const response =
+    await api.get<ApiResponse<User>>("/users/me");
 
   return response.data;
 }
