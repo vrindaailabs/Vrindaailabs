@@ -1,0 +1,5 @@
+"use client";
+import {useEffect,useState} from "react";
+import {useRouter} from "next/navigation";
+import authService from "@/services/auth.service";
+export default function EmployeePortal(){const router=useRouter();const [name,setName]=useState("Employee");const [loading,setLoading]=useState(true);useEffect(()=>{authService.getCurrentUser().then(u=>{setName(u.fullName||u.email||"Employee")}).catch(()=>router.replace("/login")).finally(()=>setLoading(false))},[router]);return <main className="mx-auto max-w-5xl space-y-6 p-8"><div><h1 className="text-3xl font-bold">Employee Self-Service</h1><p className="mt-1 text-slate-600">Welcome, {name}</p></div>{loading?<p>Loading your account…</p>:<div className="rounded-xl border bg-white p-6"><h2 className="font-semibold">Your employee workspace</h2><p className="mt-2 text-sm text-slate-600">Your account is authenticated. Employee-specific attendance, leave, payroll and profile access will be enabled after your login account is securely linked to an employee record. Until then, private HR records are not exposed to this page.</p></div>}</main>}

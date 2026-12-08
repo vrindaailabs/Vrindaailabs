@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -15,8 +15,15 @@ const menus = [
   { title: "Products", href: "/admin/products" },
   { title: "Industries", href: "/admin/industries" },
   { title: "Media Library", href: "/admin/media" },
-  { title: "Users", href: "/admin/users" },
   { title: "Employees", href: "/admin/employees" },
+  { title: "Attendance & Leave", href: "/admin/attendance-leaves" },
+  { title: "Payroll", href: "/admin/payroll" },
+  { title: "Performance", href: "/admin/performance" },
+  { title: "Assets", href: "/admin/assets" },
+  { title: "Expenses", href: "/admin/expenses" },
+  { title: "Training & Skills", href: "/admin/training" },
+  { title: "Holiday Calendar", href: "/admin/holidays" },
+  { title: "Users", href: "/admin/users" },
   { title: "Audit Logs", href: "/admin/audit" },
   { title: "Settings", href: "/admin/settings" },
 ];
@@ -43,4 +50,3 @@ export default function Sidebar() {
     </aside>
   );
 }
-
