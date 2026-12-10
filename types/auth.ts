@@ -64,7 +64,7 @@ export function getDashboardPath(role: UserRole): string {
     case "HR":
       return "/hr";
     case "USER":
-      return "/user";
+      return "/employee";
     default:
       return "/login";
   }

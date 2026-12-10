@@ -23,7 +23,9 @@ export default function SiteChrome({
     pathname === "/hr" ||
     pathname.startsWith("/hr/") ||
     pathname === "/dashboard" ||
-    pathname.startsWith("/dashboard/");
+    pathname.startsWith("/dashboard/") ||
+    pathname === "/employee" ||
+    pathname.startsWith("/employee/");
 
   return (
     <>
